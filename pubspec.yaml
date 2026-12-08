@@ -1,0 +1,93 @@
+name: travex
+description: "Travex — marketplace en ligne (Kinshasa, RDC et au-delà)."
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.9.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+
+  # State & navigation
+  flutter_riverpod: ^2.6.1
+  riverpod_annotation: ^2.6.1
+  go_router: ^14.8.1
+
+  # Networking
+  dio: ^5.8.0+1
+  http: ^1.4.0
+
+  # Models / serialization
+  freezed_annotation: ^3.0.0
+  json_annotation: ^4.9.0
+
+  # Storage
+  flutter_secure_storage: ^9.2.4
+  shared_preferences: ^2.5.3
+  get_storage: ^2.1.1
+  drift: ^2.26.0
+  drift_flutter: ^0.2.4
+  sqlite3_flutter_libs: ^0.5.32
+  path: ^1.9.1
+  path_provider: ^2.1.5
+
+  # Utils
+  uuid: ^4.5.1
+  intl: 0.20.2
+
+  # UI / motion
+  flutter_animate: ^4.5.2
+  animations: ^2.0.11
+  lottie: ^3.3.1
+  flutter_svg: ^2.0.17
+  google_fonts: ^6.2.1
+  skeletonizer: ^1.4.3
+  cached_network_image: ^3.4.1
+  shimmer: ^3.0.0
+  flutter_staggered_grid_view: ^0.7.0
+  carousel_slider: ^5.0.0
+  flutter_slidable: ^4.0.0
+  pinput: ^5.0.1
+  smooth_page_indicator: ^1.2.1
+
+  # Media
+  image_picker: ^1.1.2
+  file_picker: ^8.3.7
+  image_cropper: ^9.0.0
+  flutter_image_compress: ^2.4.0
+
+  # Permissions / phone / country
+  permission_handler: ^12.0.1
+  phone_form_field: ^10.0.2
+  country_picker: ^2.0.27
+
+  # Maps / location
+  google_maps_flutter: ^2.12.1
+  geolocator: ^13.0.4
+
+  # Platform
+  url_launcher: ^6.3.1
+  share_plus: ^11.0.0
+  connectivity_plus: ^6.1.4
+  local_auth: ^2.3.0
+  internet_connection_checker: ^3.0.1
+  font_awesome_flutter: ^10.12.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+  build_runner: ^2.4.15
+  freezed: ^3.0.0
+  json_serializable: ^6.9.5
+  riverpod_generator: ^2.6.5
+  drift_dev: ^2.26.0
+
+flutter:
+  uses-material-design: true
