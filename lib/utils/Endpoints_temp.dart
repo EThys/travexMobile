@@ -3,6 +3,8 @@
 
 
 
+import 'package:travex/utils/Constantes.dart';
+
 class EndpointsTemp {
   // Authentication Endpoints
   static const String register = "members";
@@ -27,7 +29,7 @@ class EndpointsTemp {
   static const String logout = "logout";
   static const String changePassword = "change/password";
   // Aligné sur l'API versionnée (`Constantes.BASE_URL` ajoute déjà `/api/`).
-  static const String deleteAccount = "v1/protected/users/delete/user";
+  static const String deleteAccount = "${Constantes.apiVersion}/protected/users/delete/user";
   static const String accounts = "accounts";
 
   static const String bailleur = "bailleurs";

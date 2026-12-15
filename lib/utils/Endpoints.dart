@@ -1,5 +1,8 @@
+import 'package:travex/utils/Constantes.dart';
+
 class Endpoints {
-  static const String version = "v1";
+  static const String version = Constantes.apiVersion;
+
 
   // ntication Endpoints
   static const String register = "$version/public/members";

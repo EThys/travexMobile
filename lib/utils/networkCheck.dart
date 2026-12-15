@@ -1,7 +1,7 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:internet_connection_checker/internet_connection_checker.dart';
 import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:travex/widgets/app/app_toast.dart';
 
 class NetworkUtils {
   /// Vérifie la connectivité Internet.
@@ -18,22 +18,10 @@ class NetworkUtils {
     bool isConnected = await checkInternetConnectivity();
     if (!isConnected) {
       // Affiche un SnackBar si aucune connexion Internet
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          backgroundColor: Colors.red,
-          content: Row(
-            children: [
-              Icon(FontAwesomeIcons.wifi, color: Colors.white),
-              const SizedBox(width: 8),
-              const Expanded(
-                child: Text(
-                  "Connexion instable ou indisponible. Réessayez dans quelques instants.",
-                  style: TextStyle(color: Colors.white),
-                ),
-              ),
-            ],
-          ),
-        ),
+      AppToast.show(
+        context,
+        message: 'Connexion instable ou indisponible. Réessayez dans quelques instants.',
+        kind: AppToastKind.warning,
       );
     }
     return isConnected;

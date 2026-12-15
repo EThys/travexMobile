@@ -622,7 +622,7 @@ Future<HttpResponse> patchData(String api_url, Map data, {String? token}) async 
     if (tkn.isNotEmpty) {
       headers["Authorization"] = "Bearer $tkn";
     }
-    var response = await http.patch(url, body: dataStr, headers: headers).timeout(Duration(seconds: 5));
+    var response = await http.patch(url, body: dataStr, headers: headers).timeout(const Duration(seconds: 30));
     var successList = [200, 201];
     var msg = json.decode(response.body);
     var st = successList.contains(response.statusCode);
@@ -639,6 +639,69 @@ Future<HttpResponse> patchData(String api_url, Map data, {String? token}) async 
 
     return HttpResponse(
         status: false, errorMsg: "Erreur inattendue", isException: true);
+  }
+}
+
+/// Envoi d’un fichier (photo de profil) avec le token de l’utilisateur.
+Future<HttpResponse> postMultipart(
+  String apiUrl, {
+  required String fileField,
+  required String filePath,
+  String? token,
+  Map<String, String>? fields,
+}) async {
+  try {
+    final url = Uri.parse(
+      apiUrl.startsWith('http') ? apiUrl : '${Constantes.BASE_URL}$apiUrl',
+    );
+    final request = http.MultipartRequest('POST', url);
+    request.headers['Accept'] = 'application/json';
+    final tkn = _authTokenOrDefault(token);
+    if (tkn.isNotEmpty) {
+      request.headers['Authorization'] = 'Bearer $tkn';
+    }
+    if (fields != null) request.fields.addAll(fields);
+    request.files.add(await http.MultipartFile.fromPath(fileField, filePath));
+
+    final streamed = await request.send().timeout(const Duration(seconds: 60));
+    final response = await http.Response.fromStream(streamed);
+    final ok = response.statusCode == 200 || response.statusCode == 201;
+
+    dynamic body;
+    try {
+      body = json.decode(utf8.decode(response.bodyBytes));
+    } catch (_) {
+      body = {'message': response.body};
+    }
+
+    var success = ok;
+    if (success && body is Map && body['success'] == false) {
+      success = false;
+    }
+
+    String? errorMsg;
+    if (!success && body is Map) {
+      errorMsg = body['message']?.toString() ??
+          body['error']?.toString() ??
+          body['errors']?.toString();
+    }
+
+    return HttpResponse(
+      status: success,
+      data: body,
+      errorMsg: errorMsg,
+      httpStatus: response.statusCode,
+    );
+  } catch (e) {
+    var message = 'Erreur inattendue';
+    final text = e.toString();
+    if (text.contains('TimeoutException')) {
+      message = 'Le serveur met trop de temps à répondre. Veuillez réessayer.';
+    } else if (text.contains('SocketException')) {
+      message =
+          'Impossible de se connecter au serveur. Vérifiez votre connexion internet.';
+    }
+    return HttpResponse(status: false, errorMsg: message, isException: true);
   }
 }
 

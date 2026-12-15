@@ -1,8 +1,21 @@
 class Constantes {
+  /// IP du PC qui sert l'API. À changer quand le réseau change.
+  static const String serverIp = '127.0.0.1';
+  static const String serverPort = '8001';
+
+  /// Version des routes API (`v1`, puis `v2`, …).
+
+
+  static const String apiVersion = 'v1';
+
+  /// Hôte complet, sans chemin : `http://<serverIp>:<serverPort>`.
+  static const String movagoHost = 'http://$serverIp:$serverPort';
+
   // URLs dynamiques basées sur le serveur actif
-  static String _activeBaseUrl = "https://api.travex.cd";
+  static String _activeBaseUrl = movagoHost;
 
   // Getters dynamiques qui utilisent le serveur actif
+  /// Accès API : `http://<ip>:8000/api/`. Les chemins ajoutent [apiVersion].
   static String get BASE_URL => "$_activeBaseUrl/api/";
   static String get URL_AUTH => "$_activeBaseUrl/auth/";
   static String get URL_BASE => "$_activeBaseUrl/";
