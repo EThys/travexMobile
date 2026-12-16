@@ -29,7 +29,6 @@ const List<Map<String, String>> countryCodes = [
   {"code": "+237", "name": "Cameroun", "flag": "🇨🇲"},
   {"code": "+241", "name": "Gabon", "flag": "🇬🇦"},
   {"code": "+242", "name": "Congo", "flag": "🇨🇬"},
-  {"code": "+243", "name": "RDC", "flag": "🇨🇩"},
   {"code": "+250", "name": "Rwanda", "flag": "🇷🇼"},
   {"code": "+251", "name": "Éthiopie", "flag": "🇪🇹"},
   {"code": "+254", "name": "Kenya", "flag": "🇰🇪"},
@@ -56,11 +55,55 @@ const List<Map<String, String>> countryCodes = [
   {"code": "+86", "name": "Chine", "flag": "🇨🇳"},
 ];
 
+/// Liste dédupliquée (un pays / indicatif).
+final List<Map<String, String>> uniqueCountryCodes = () {
+  final seen = <String>{};
+  final out = <Map<String, String>>[];
+  for (final c in countryCodes) {
+    final code = c['code'];
+    if (code == null || !seen.add(code)) continue;
+    out.add(c);
+  }
+  return out;
+}();
+
+Map<String, String> defaultCountryCode() {
+  return uniqueCountryCodes.firstWhere(
+    (c) => c['code'] == '+243',
+    orElse: () => uniqueCountryCodes.first,
+  );
+}
+
+/// Sépare un numéro déjà enregistré (`+243854...`) en indicatif et numéro local.
+({Map<String, String> country, String local}) splitStoredPhone(String? raw) {
+  final fallback = defaultCountryCode();
+  final digits = (raw ?? '').replaceAll(RegExp(r'[^\d]'), '');
+  if (digits.isEmpty) return (country: fallback, local: '');
+  Map<String, String>? match;
+  var matchLength = 0;
+  for (final country in uniqueCountryCodes) {
+    final codeDigits = (country['code'] ?? '').replaceAll('+', '');
+    if (codeDigits.isEmpty || !digits.startsWith(codeDigits)) continue;
+    if (codeDigits.length > matchLength) {
+      match = country;
+      matchLength = codeDigits.length;
+    }
+  }
+  if (match == null) {
+    return (
+      country: fallback,
+      local: digits.replaceFirst(RegExp(r'^0+'), ''),
+    );
+  }
+  final local = digits.substring(matchLength).replaceFirst(RegExp(r'^0+'), '');
+  return (country: match, local: local);
+}
+
 // Accès rapide pour récupérer un nom ou un drapeau par indicatif.
 final Map<String, String> countryNames =
-    {for (final c in countryCodes) c['code']!: c['name']!};
+    {for (final c in uniqueCountryCodes) c['code']!: c['name']!};
 final Map<String, String> countryFlags =
-    {for (final c in countryCodes) c['code']!: c['flag'] ?? ''};
+    {for (final c in uniqueCountryCodes) c['code']!: c['flag'] ?? ''};
 
 
 
