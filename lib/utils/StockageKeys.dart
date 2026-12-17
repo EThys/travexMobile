@@ -10,6 +10,12 @@ class StockageKeys {
   static const String favoritesKey = 'favorites';
   static const String firstLaunchKey = 'FIRSTLAUNCH';
   static const String themeModeKey = 'themeMode';
+  static const String userIntentKey = 'user_intent';
+  static const String userInterestsKey = 'user_interests';
+  static const String preferredLanguageKey = 'preferred_language';
+  static const String countriesKey = 'countries';
+  static const String addressesKey = 'addresses';
+  static const String onboardingDoneKey = 'onboarding_done';
 
   /// Préférence locale des notifications push. `false` = coupées dans Paramètres.
   static const String notificationsEnabledKey = 'notifications_enabled';
