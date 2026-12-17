@@ -45,5 +45,7 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Travex utilise votre position pour enregistrer le lieu de livraison.</string>
 </dict>
 </plist>
