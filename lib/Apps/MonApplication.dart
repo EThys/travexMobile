@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:toastification/toastification.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:travex/theme/travex_theme.dart';
+import 'package:travex/theme/travex_theme_controller.dart';
 import 'package:travex/utils/Constantes.dart';
 import 'package:travex/utils/Routes.dart';
 import 'package:travex/utils/RoutesManager.dart';
@@ -25,11 +27,14 @@ class MonApplication extends StatelessWidget {
       initialRoute = Routes.bottomPageRoute;
     }
 
-    return MaterialApp(
+    return ToastificationWrapper(
+      child: ListenableBuilder(
+      listenable: TravexThemeController.instance,
+      builder: (context, _) => MaterialApp(
       navigatorKey: navigatorKey,
       debugShowCheckedModeBanner: false,
       title: Constantes.appName,
-      themeMode: ThemeMode.light,
+      themeMode: TravexThemeController.instance.mode,
       locale: const Locale('fr', 'FR'),
       supportedLocales: const [
         Locale('fr', 'FR'),
@@ -40,22 +45,12 @@ class MonApplication extends StatelessWidget {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      theme: ThemeData(
-        useMaterial3: true,
-        brightness: Brightness.light,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF0B1F33),
-          brightness: Brightness.light,
-        ),
-        fontFamily: GoogleFonts.plusJakartaSans().fontFamily,
-        appBarTheme: const AppBarTheme(
-          centerTitle: false,
-          elevation: 0,
-          scrolledUnderElevation: 0,
-        ),
-      ),
+      theme: buildTravexTheme(),
+      darkTheme: buildTravexTheme(dark: true),
       initialRoute: initialRoute,
       onGenerateRoute: RoutesManager.route,
+    ),
+    ),
     );
   }
 }
