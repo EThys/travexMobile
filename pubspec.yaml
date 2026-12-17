@@ -70,6 +70,9 @@ dependencies:
   # Maps / location
   google_maps_flutter: ^2.12.1
   geolocator: ^13.0.4
+  geocoding: ^4.0.0
+  flutter_typeahead: ^5.2.0
+  toastification: ^3.0.3
 
   # Platform
   url_launcher: ^6.3.1
@@ -78,6 +81,8 @@ dependencies:
   local_auth: ^2.3.0
   internet_connection_checker: ^3.0.1
   font_awesome_flutter: ^10.12.0
+  iconsax_flutter: ^1.0.0
+  device_info_plus: ^12.4.0
 
 dev_dependencies:
   flutter_test:
@@ -91,3 +96,5 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - lib/assets/
