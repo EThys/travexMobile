@@ -1,24 +1,41 @@
 ﻿import 'package:flutter/material.dart';
+import 'package:travex/screens/account/AddressFormPage.dart';
+import 'package:travex/screens/account/BecomeSellerPage.dart';
+import 'package:travex/screens/account/EditProfilePage.dart';
+import 'package:travex/screens/account/ShopFormPage.dart';
+import 'package:travex/screens/account/ShopsPage.dart';
+import 'package:travex/screens/account/AddressesPage.dart';
 import 'package:travex/screens/BottomNavBar.dart';
 import 'package:travex/screens/HomePage.dart';
 import 'package:travex/screens/OnboardingPage.dart';
 import 'package:travex/screens/SplashScreen.dart';
+import 'package:travex/screens/auth/ForgotPasswordScreen.dart';
+import 'package:travex/screens/auth/InterestsPage.dart';
 import 'package:travex/screens/auth/LoginScreen.dart';
 import 'package:travex/screens/auth/RegisterScreen.dart';
+import 'package:travex/models/listing.dart';
+import 'package:travex/screens/product/ProductDetailPage.dart';
+import 'package:travex/screens/profile/ProfilePage.dart';
 import 'package:travex/utils/Routes.dart';
+import 'package:travex/utils/travex_page_route.dart';
 import 'package:travex/utils/login_route_args.dart';
+import 'package:travex/data/demo_listings.dart';
+import 'package:travex/data/home_categories.dart';
+import 'package:travex/screens/market/CategoryPage.dart';
 
 class RoutesManager {
   static Route route(RouteSettings r) {
     switch (r.name) {
       case Routes.splashRoute:
-        return MaterialPageRoute(builder: (_) => const SplashScreen());
+        return TravexPageRoute(settings: r, builder: (_) => const SplashScreen());
       case Routes.onboardingRoute:
-        return MaterialPageRoute(builder: (_) => const OnboardingPage());
+        return TravexPageRoute(settings: r, builder: (_) => const OnboardingPage());
+      case Routes.interestsRoute:
+        return TravexPageRoute(settings: r, builder: (_) => const InterestsPage());
       case Routes.loginRoute:
         final loginArgs = r.arguments;
         if (loginArgs is LoginRouteArgs) {
-          return MaterialPageRoute(
+          return TravexPageRoute(settings: r, 
             builder: (_) => LoginScreen(
               prefillContact: loginArgs.contact,
               prefillCountryCode: loginArgs.countryCode,
@@ -26,29 +43,97 @@ class RoutesManager {
             ),
           );
         }
-        return MaterialPageRoute(builder: (_) => const LoginScreen());
+        return TravexPageRoute(settings: r, builder: (_) => const LoginScreen());
       case Routes.registerRoute:
-        return MaterialPageRoute(builder: (_) => const RegisterScreen());
+        return TravexPageRoute(settings: r, builder: (_) => const RegisterScreen());
+      case Routes.forgotPasswordRoute:
+        return TravexPageRoute(settings: r, builder: (_) => const ForgotPasswordScreen());
       case Routes.homeRoute:
-        return MaterialPageRoute(builder: (_) => const HomePage());
+        return TravexPageRoute(settings: r, builder: (_) => const HomePage());
       case Routes.bottomPageRoute:
-        return MaterialPageRoute(builder: (_) => const BottomNavBar());
+        return TravexPageRoute(settings: r, builder: (_) => const BottomNavBar());
+      case Routes.profileRoute:
+        return TravexPageRoute(settings: r, builder: (_) => const ProfilePage());
+      case Routes.addressesRoute:
+        return TravexPageRoute(settings: r, builder: (_) => const AddressesPage());
+      case Routes.editProfileRoute:
+        return TravexPageRoute(settings: r, builder: (_) => const EditProfilePage());
+      case Routes.becomeSellerRoute:
+        return TravexPageRoute(settings: r, builder: (_) => const BecomeSellerPage());
+      case Routes.shopsRoute:
+        return TravexPageRoute(settings: r, builder: (_) => const ShopsPage());
+      case Routes.shopFormRoute:
+        final shopArgs = r.arguments;
+        if (shopArgs is ShopFormArgs) {
+          return TravexPageRoute(
+            settings: r,
+            builder: (_) => ShopFormPage(
+              shop: shopArgs.shop,
+              existingNames: shopArgs.existingNames,
+            ),
+          );
+        }
+        return TravexPageRoute(settings: r, builder: (_) => const ShopFormPage());
+      case Routes.addressFormRoute:
+        final formArgs = r.arguments;
+        if (formArgs is AddressFormArgs) {
+          return TravexPageRoute(settings: r, 
+            builder: (_) => AddressFormPage(
+              address: formArgs.address,
+              isFirstAddress: formArgs.isFirstAddress,
+            ),
+          );
+        }
+        return TravexPageRoute(settings: r, builder: (_) => const AddressFormPage());
+      case Routes.productDetailRoute:
+        final args = r.arguments;
+        if (args is ProductDetailArgs) {
+          return TravexPageRoute(settings: r, 
+            builder: (_) => ProductDetailPage(
+              listing: args.listing,
+              similar: args.similar,
+            ),
+          );
+        }
+        if (args is TravexListing) {
+          return TravexPageRoute(settings: r, 
+            builder: (_) => ProductDetailPage(
+              listing: args,
+              similar: similarListingsFor(args),
+            ),
+          );
+        }
+        final fallback = demoListings.first;
+        return TravexPageRoute(settings: r, 
+          builder: (_) => ProductDetailPage(
+            listing: fallback,
+            similar: similarListingsFor(fallback),
+          ),
+        );
+      case Routes.categoryRoute:
+        final category = r.arguments is HomeCategory
+            ? r.arguments as HomeCategory
+            : homeCategories.first;
+        return TravexPageRoute(
+          settings: r,
+          builder: (_) => CategoryPage(category: category),
+        );
       case Routes.searchRoute:
       case Routes.cartRoute:
       case Routes.favoritesRoute:
-      case Routes.profileRoute:
       case Routes.createListingRoute:
-      case Routes.productDetailRoute:
       case Routes.helpSupportRoute:
       case Routes.notificationPageRoute:
-        return MaterialPageRoute(
+      case Routes.checkoutRoute:
+      case Routes.chatConversationsRoute:
+        return TravexPageRoute(settings: r, 
           builder: (_) => Scaffold(
             appBar: AppBar(title: Text(r.name ?? 'Travex')),
             body: Center(child: Text('Route ${r.name} — à brancher')),
           ),
         );
       default:
-        return MaterialPageRoute(builder: (_) => const SplashScreen());
+        return TravexPageRoute(settings: r, builder: (_) => const SplashScreen());
     }
   }
 }

@@ -1,6 +1,9 @@
+import 'package:travex/utils/Constantes.dart';
+
 class Routes {
   static const String splashRoute = "splashscreen";
   static const String onboardingRoute = "onboarding";
+  static const String interestsRoute = "interests";
   static const String loginRoute = "login";
   static const String registerRoute = "register";
   static const String homeRoute = "home";
@@ -25,4 +28,30 @@ class Routes {
 
   static const String chatConversationsRoute = "chatConversations";
   static const String chatRoomRoute = "chatRoom";
+  static const String addressesRoute = "addresses";
+  static const String addressFormRoute = "addressForm";
+  static const String editProfileRoute = "editProfile";
+  static const String becomeSellerRoute = "becomeSeller";
+  static const String shopsRoute = "shops";
+  static const String shopFormRoute = "shopForm";
+
+  /// Chemins API, relatifs à [Constantes.BASE_URL] (`http://<ip>:8000/api/`).
+  /// La version vient de [Constantes.apiVersion].
+  static const String apiAuthRegister = '${Constantes.apiVersion}/auth/register';
+  static const String apiAuthLogin = '${Constantes.apiVersion}/auth/login';
+  static const String apiAuthLogout = '${Constantes.apiVersion}/auth/logout';
+  static const String apiAuthMe = '${Constantes.apiVersion}/auth/me';
+  static const String apiAuthForgotPassword = '${Constantes.apiVersion}/auth/forgot-password';
+  static const String apiAuthResetPassword = '${Constantes.apiVersion}/auth/reset-password';
+  static const String apiAddresses = '${Constantes.apiVersion}/addresses';
+  static const String apiCountries = '${Constantes.apiVersion}/countries';
+  static const String apiProfile = '${Constantes.apiVersion}/profile';
+  static const String apiProfileAvatar = '${Constantes.apiVersion}/profile/avatar';
+  static const String apiSellerProfile = '${Constantes.apiVersion}/seller-profile';
+  static const String apiShops = '${Constantes.apiVersion}/shops';
+
+  static String apiShop(int id) => '$apiShops/$id';
+
+  static String apiAddress(int id) => '$apiAddresses/$id';
+  static String apiAddressDefault(int id) => '$apiAddresses/$id/default';
 }
