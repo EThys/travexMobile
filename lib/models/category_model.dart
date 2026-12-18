@@ -30,7 +30,7 @@ class CategoryModel {
         id: asInt(json['id']) ?? 0,
         name: asString(json['name']) ?? '',
         description: asString(json['description']),
-        image: asString(json['image']),
+        image: asString(json['image_url'] ?? json['image']),
         isActive: asBool(json['is_active'], fallback: true),
         parentId: asInt(json['parent_id']),
         createdAt: asDate(json['created_at']),

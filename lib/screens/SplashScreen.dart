@@ -6,6 +6,8 @@ import 'package:get_storage/get_storage.dart';
 import 'package:travex/controllers/AddressCtrl.dart';
 import 'package:travex/controllers/ProfileCtrl.dart';
 import 'package:travex/controllers/SellerProfileCtrl.dart';
+import 'package:travex/controllers/CatalogCtrl.dart';
+import 'package:travex/controllers/ProductCtrl.dart';
 import 'package:travex/controllers/ShopCtrl.dart';
 import 'package:travex/theme/travex_colors.dart';
 import 'package:travex/theme/travex_typography.dart';
@@ -67,6 +69,9 @@ class _SplashScreenState extends State<SplashScreen>
       unawaited(AddressCtrl().list(refresh: true));
       unawaited(SellerProfileCtrl().show(refresh: true));
       unawaited(ShopCtrl().list(refresh: true));
+      unawaited(ProductCtrl().list(refresh: true));
+      unawaited(CatalogCtrl().categories(refresh: true));
+      unawaited(CatalogCtrl().currencies(refresh: true));
     }
     await Future<void>.delayed(const Duration(milliseconds: 1500));
     if (!mounted) return;

@@ -30,6 +30,8 @@ class ProductModel {
   final CurrencyModel? currency;
   final List<ProductMediaModel> media;
   final List<ProductVariantModel> variants;
+  final int mediaCount;
+  final int variantsCount;
 
   const ProductModel({
     required this.id,
@@ -54,18 +56,21 @@ class ProductModel {
     this.currency,
     this.media = const [],
     this.variants = const [],
+    this.mediaCount = 0,
+    this.variantsCount = 0,
   });
 
   factory ProductModel.fromJson(Map<String, dynamic> json) => ProductModel(
         id: asInt(json['id']) ?? 0,
-        shopId: asInt(json['shop_id']) ?? 0,
-        sellerProfileId: asInt(json['seller_profile_id']) ?? 0,
-        categoryId: asInt(json['category_id']),
+        shopId: asInt(json['shop_id']) ?? asInt(asMap(json['shop'])?['id']) ?? 0,
+        sellerProfileId:
+            asInt(json['seller_profile_id']) ?? asInt(asMap(json['seller_profile'])?['id']) ?? 0,
+        categoryId: asInt(json['category_id']) ?? asInt(asMap(json['category'])?['id']),
         title: asString(json['title']) ?? '',
         description: asString(json['description']),
         condition: asString(json['condition']),
         price: asNum(json['price']) ?? 0,
-        currencyId: asInt(json['currency_id']) ?? 0,
+        currencyId: asInt(json['currency_id']) ?? asInt(asMap(json['currency'])?['id']) ?? 0,
         originCountry: asString(json['origin_country']),
         originCity: asString(json['origin_city']),
         weight: asNum(json['weight']),
@@ -88,6 +93,13 @@ class ProductModel {
           json['variants'] ?? json['product_variants'],
           ProductVariantModel.fromJson,
         ),
+        mediaCount: asInt(json['media_count']) ??
+            asList(json['media'] ?? json['product_media'], ProductMediaModel.fromJson).length,
+        variantsCount: asInt(json['variants_count']) ??
+            asList(
+              json['variants'] ?? json['product_variants'],
+              ProductVariantModel.fromJson,
+            ).length,
       );
 
   Map<String, dynamic> toJson() => {
@@ -107,6 +119,19 @@ class ProductModel {
         'published_at': publishedAt?.toIso8601String(),
         'created_at': createdAt?.toIso8601String(),
         'updated_at': updatedAt?.toIso8601String(),
+        'media_count': mediaCount,
+        'variants_count': variantsCount,
+        if (shop != null)
+          'shop': {
+            'id': shop!.id,
+            'name': shop!.name,
+            'logo_url': shop!.logo,
+            'address': shop!.address,
+          },
+        if (category != null) 'category': category!.toJson(),
+        if (currency != null) 'currency': currency!.toJson(),
+        'media': media.map((item) => item.toJson()).toList(),
+        'variants': variants.map((item) => item.toJson()).toList(),
       };
 
   String? get primaryImage {
@@ -119,5 +144,44 @@ class ProductModel {
       .map((m) => m.filePath)
       .toList();
 
-  bool get isPublished => status == 'published' || publishedAt != null;
+  bool get isPublished => status == 'published';
+  bool get hasPhoto =>
+      media.any((item) => item.isPrimary) || media.isNotEmpty || mediaCount > 0;
+  bool get canPublish => !isPublished && hasPhoto && shopId != 0;
+
+  ProductModel copyWith({
+    List<ProductMediaModel>? media,
+    List<ProductVariantModel>? variants,
+    int? mediaCount,
+    int? variantsCount,
+    String? status,
+    DateTime? publishedAt,
+  }) {
+    return ProductModel(
+      id: id,
+      shopId: shopId,
+      sellerProfileId: sellerProfileId,
+      categoryId: categoryId,
+      title: title,
+      description: description,
+      condition: condition,
+      price: price,
+      currencyId: currencyId,
+      originCountry: originCountry,
+      originCity: originCity,
+      weight: weight,
+      status: status ?? this.status,
+      publishedAt: publishedAt ?? this.publishedAt,
+      createdAt: createdAt,
+      updatedAt: updatedAt,
+      shop: shop,
+      sellerProfile: sellerProfile,
+      category: category,
+      currency: currency,
+      media: media ?? this.media,
+      variants: variants ?? this.variants,
+      mediaCount: mediaCount ?? this.mediaCount,
+      variantsCount: variantsCount ?? this.variantsCount,
+    );
+  }
 }

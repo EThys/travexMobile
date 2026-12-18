@@ -55,12 +55,43 @@ class LocalShops extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+/// Produits du vendeur, avec images et variantes dans le JSON.
+class LocalProducts extends Table {
+  IntColumn get id => integer()();
+  IntColumn get shopId => integer().withDefault(const Constant(0))();
+  TextColumn get payload => text()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Catégories de produits.
+class LocalCategories extends Table {
+  IntColumn get id => integer()();
+  TextColumn get payload => text()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Devises du catalogue.
+class LocalCurrencies extends Table {
+  IntColumn get id => integer()();
+  TextColumn get payload => text()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 @DriftDatabase(tables: [
   Countries,
   LocalProfiles,
   LocalAddresses,
   LocalSellerProfiles,
   LocalShops,
+  LocalProducts,
+  LocalCategories,
+  LocalCurrencies,
 ])
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor])
@@ -71,7 +102,7 @@ class AppDatabase extends _$AppDatabase {
   static AppDatabase get instance => _instance ??= AppDatabase();
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -86,6 +117,11 @@ class AppDatabase extends _$AppDatabase {
           if (from < 3) {
             await migrator.createTable(localSellerProfiles);
             await migrator.createTable(localShops);
+          }
+          if (from < 4) {
+            await migrator.createTable(localProducts);
+            await migrator.createTable(localCategories);
+            await migrator.createTable(localCurrencies);
           }
         },
       );

@@ -6,10 +6,14 @@ import 'package:get_storage/get_storage.dart';
 import 'package:travex/controllers/AddressCtrl.dart';
 import 'package:travex/controllers/ProfileCtrl.dart';
 import 'package:travex/controllers/SellerProfileCtrl.dart';
+import 'package:travex/controllers/CatalogCtrl.dart';
+import 'package:travex/controllers/ProductCtrl.dart';
 import 'package:travex/controllers/ShopCtrl.dart';
 import 'package:travex/data/address_store.dart';
 import 'package:travex/data/profile_store.dart';
 import 'package:travex/data/seller_profile_store.dart';
+import 'package:travex/data/catalog_store.dart';
+import 'package:travex/data/product_store.dart';
 import 'package:travex/data/shop_store.dart';
 import 'package:travex/models/json_helpers.dart';
 import 'package:travex/models/login_request_model.dart';
@@ -161,6 +165,9 @@ class AuthentificationCtrl {
     unawaited(ProfileCtrl().show(refresh: true));
     unawaited(SellerProfileCtrl().show(refresh: true));
     unawaited(ShopCtrl().list(refresh: true));
+    unawaited(ProductCtrl().list(refresh: true));
+    unawaited(CatalogCtrl().categories(refresh: true));
+    unawaited(CatalogCtrl().currencies(refresh: true));
     return AuthResult(
       success: true,
       message: _successMessage(response, 'Connexion réussie.'),
@@ -333,6 +340,8 @@ class AuthentificationCtrl {
     await AddressStore.instance.clear();
     await SellerProfileStore.instance.clear();
     await ShopStore.instance.clear();
+    await ProductStore.instance.clear();
+    await CatalogStore.instance.clear();
     await _storage.remove('pending_register_name');
     await _storage.remove('pending_register_contact');
   }

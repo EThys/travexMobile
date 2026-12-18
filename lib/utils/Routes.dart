@@ -49,8 +49,28 @@ class Routes {
   static const String apiProfileAvatar = '${Constantes.apiVersion}/profile/avatar';
   static const String apiSellerProfile = '${Constantes.apiVersion}/seller-profile';
   static const String apiShops = '${Constantes.apiVersion}/shops';
+  static const String apiProducts = '${Constantes.apiVersion}/products';
+  static const String apiCategories = '${Constantes.apiVersion}/categories';
+  static const String apiCurrencies = '${Constantes.apiVersion}/currencies';
+  static const String apiCatalogProducts = '${Constantes.apiVersion}/catalog/products';
+  static const String apiCatalogShops = '${Constantes.apiVersion}/catalog/shops';
+  static const String apiCatalogCategories = '${Constantes.apiVersion}/catalog/categories';
+
+  static String apiCatalogProduct(int id) => '$apiCatalogProducts/$id';
+  static String apiCatalogShop(int id) => '$apiCatalogShops/$id';
 
   static String apiShop(int id) => '$apiShops/$id';
+  static String apiProduct(int id) => '$apiProducts/$id';
+  static String apiProductPublish(int id) => '${apiProduct(id)}/publish';
+  static String apiProductUnpublish(int id) => '${apiProduct(id)}/unpublish';
+  static String apiProductMedia(int productId) => '${apiProduct(productId)}/media';
+  static String apiProductMediaItem(int productId, int mediaId) =>
+      '${apiProductMedia(productId)}/$mediaId';
+  static String apiProductMediaPrimary(int productId, int mediaId) =>
+      '${apiProductMediaItem(productId, mediaId)}/primary';
+  static String apiProductVariants(int productId) => '${apiProduct(productId)}/variants';
+  static String apiProductVariant(int productId, int variantId) =>
+      '${apiProductVariants(productId)}/$variantId';
 
   static String apiAddress(int id) => '$apiAddresses/$id';
   static String apiAddressDefault(int id) => '$apiAddresses/$id/default';
