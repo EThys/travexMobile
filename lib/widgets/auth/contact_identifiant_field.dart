@@ -69,43 +69,34 @@ class _ContactIdentifiantFieldState extends State<ContactIdentifiantField> {
   Widget build(BuildContext context) {
     final email = !widget.isPhone &&
         RegExp(r'[A-Za-z@]').hasMatch(widget.controller.text);
-    return IntrinsicHeight(
-      child: Row(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (widget.isPhone)
-          CountryCodePicker(
-            selected: widget.country,
-            onChanged: widget.onCountryChanged,
-          )
-        else
-          const SizedBox.shrink(),
-        if (widget.isPhone) const SizedBox(width: 10) else const SizedBox.shrink(),
-        Expanded(
-          child: TextField(
-            key: const ValueKey('contact-identifiant'),
-            controller: widget.controller,
-            keyboardType: widget.isPhone
-                ? TextInputType.phone
-                : email
-                    ? TextInputType.emailAddress
-                    : TextInputType.text,
-            autocorrect: false,
-            inputFormatters: widget.isPhone
-                ? const [LocalPhoneInputFormatter()]
+    return TextField(
+      key: const ValueKey('contact-identifiant'),
+      controller: widget.controller,
+      keyboardType: widget.isPhone
+          ? TextInputType.phone
+          : email
+              ? TextInputType.emailAddress
+              : TextInputType.text,
+      autocorrect: false,
+      inputFormatters:
+          widget.isPhone ? const [LocalPhoneInputFormatter()] : null,
+      decoration: InputDecoration(
+        hintText: widget.isPhone
+            ? 'Numéro sans l’indicatif'
+            : email
+                ? 'Adresse e-mail'
+                : 'E-mail ou numéro',
+        prefixIcon: widget.isPhone
+            ? CountryCodePicker(
+                selected: widget.country,
+                onChanged: widget.onCountryChanged,
+              )
+            : email
+                ? const Icon(Icons.mail_outline_rounded)
                 : null,
-            decoration: InputDecoration(
-              hintText: widget.isPhone
-                  ? 'Numéro de téléphone'
-                  : email
-                      ? 'Adresse e-mail'
-                      : 'E-mail ou numéro',
-              prefixIcon:
-                  email ? const Icon(Icons.mail_outline_rounded) : null,
-            ),
-          ),
-        ),
-      ],
+        prefixIconConstraints: widget.isPhone
+            ? const BoxConstraints(minWidth: 0, minHeight: 0)
+            : null,
       ),
     );
   }

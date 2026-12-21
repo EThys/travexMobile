@@ -12,6 +12,7 @@ import 'package:travex/screens/SplashScreen.dart';
 import 'package:travex/screens/auth/ForgotPasswordScreen.dart';
 import 'package:travex/screens/auth/InterestsPage.dart';
 import 'package:travex/screens/auth/LoginScreen.dart';
+import 'package:travex/screens/auth/OtpVerificationScreen.dart';
 import 'package:travex/screens/auth/RegisterScreen.dart';
 import 'package:travex/models/listing.dart';
 import 'package:travex/screens/product/ProductDetailPage.dart';
@@ -19,6 +20,7 @@ import 'package:travex/screens/profile/ProfilePage.dart';
 import 'package:travex/utils/Routes.dart';
 import 'package:travex/utils/travex_page_route.dart';
 import 'package:travex/utils/login_route_args.dart';
+import 'package:travex/utils/otp_route_args.dart';
 import 'package:travex/data/demo_listings.dart';
 import 'package:travex/data/home_categories.dart';
 import 'package:travex/screens/market/CategoryPage.dart';
@@ -46,6 +48,15 @@ class RoutesManager {
         return TravexPageRoute(settings: r, builder: (_) => const LoginScreen());
       case Routes.registerRoute:
         return TravexPageRoute(settings: r, builder: (_) => const RegisterScreen());
+      case Routes.otpVerificationRoute:
+        final otpArgs = r.arguments;
+        if (otpArgs is OtpRouteArgs) {
+          return TravexPageRoute(
+            settings: r,
+            builder: (_) => OtpVerificationScreen(args: otpArgs),
+          );
+        }
+        return TravexPageRoute(settings: r, builder: (_) => const LoginScreen());
       case Routes.forgotPasswordRoute:
         return TravexPageRoute(settings: r, builder: (_) => const ForgotPasswordScreen());
       case Routes.homeRoute:

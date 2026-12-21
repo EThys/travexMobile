@@ -6,7 +6,7 @@ import 'package:travex/theme/travex_typography.dart';
 
 enum AppToastKind { info, success, warning, error }
 
-/// Bandeau court en haut de l'écran, dans tout Travex.
+/// Carte courte en haut de l’écran : fond blanc, icône colorée, texte sombre.
 class AppToast {
   AppToast._();
 
@@ -18,44 +18,40 @@ class AppToast {
     final text = message.trim();
     if (text.isEmpty) return;
     final tone = _Tone.of(kind);
-    HapticFeedback.selectionClick();
+    if (kind == AppToastKind.error) {
+      HapticFeedback.mediumImpact();
+    } else {
+      HapticFeedback.selectionClick();
+    }
     toastification.dismissAll();
     toastification.show(
       context: context,
       type: tone.type,
-      style: ToastificationStyle.flat,
+      style: ToastificationStyle.flatColored,
       alignment: Alignment.topCenter,
-      autoCloseDuration: const Duration(milliseconds: 2600),
-      animationDuration: const Duration(milliseconds: 280),
-      borderRadius: BorderRadius.circular(18),
-      margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-      padding: const EdgeInsets.fromLTRB(12, 12, 16, 12),
+      autoCloseDuration: Duration(
+        milliseconds: kind == AppToastKind.error || kind == AppToastKind.warning
+            ? 4200
+            : 2800,
+      ),
       showProgressBar: false,
       closeOnClick: true,
-      dragToClose: true,
       pauseOnHover: false,
-      showIcon: true,
+      dragToClose: true,
       applyBlurEffect: false,
-      backgroundColor: tone.background,
-      foregroundColor: tone.foreground,
-      primaryColor: tone.background,
-      borderSide: BorderSide(color: tone.background),
-      boxShadow: const [
-        BoxShadow(
-          color: Color(0x1A0F172A),
-          blurRadius: 28,
-          offset: Offset(0, 10),
-        ),
-      ],
+      borderRadius: BorderRadius.circular(14),
+      backgroundColor: TravexColors.white,
+      foregroundColor: TravexColors.textMain,
+      primaryColor: tone.color,
       closeButton: const ToastCloseButton(showType: CloseButtonShowType.none),
-      icon: Icon(tone.icon, size: 22, color: tone.foreground),
+      icon: Icon(tone.icon, color: tone.color),
       title: Text(
         text,
         style: TravexTypography.style(
-          fontSize: 14.5,
-          fontWeight: FontWeight.w600,
-          height: 1.3,
-          color: tone.foreground,
+          fontWeight: FontWeight.w700,
+          fontSize: 13.5,
+          height: 1.35,
+          color: TravexColors.textMain,
         ),
       ),
     );
@@ -63,14 +59,12 @@ class AppToast {
 }
 
 class _Tone {
-  final Color background;
-  final Color foreground;
+  final Color color;
   final IconData icon;
   final ToastificationType type;
 
   const _Tone({
-    required this.background,
-    required this.foreground,
+    required this.color,
     required this.icon,
     required this.type,
   });
@@ -78,30 +72,25 @@ class _Tone {
   static _Tone of(AppToastKind kind) {
     return switch (kind) {
       AppToastKind.success => const _Tone(
-          background: TravexColors.success,
-          foreground: TravexColors.white,
-          icon: Icons.check_circle_rounded,
+          color: TravexColors.success,
+          icon: Icons.check_circle_outline_rounded,
           type: ToastificationType.success,
         ),
       AppToastKind.error => const _Tone(
-          background: TravexColors.error,
-          foreground: TravexColors.white,
-          icon: Icons.error_rounded,
+          color: TravexColors.error,
+          icon: Icons.error_outline_rounded,
           type: ToastificationType.error,
         ),
       AppToastKind.warning => const _Tone(
-          background: TravexColors.warning,
-          foreground: Color(0xFF1F2937),
-          icon: Icons.warning_rounded,
+          color: TravexColors.warning,
+          icon: Icons.warning_amber_rounded,
           type: ToastificationType.warning,
         ),
       AppToastKind.info => const _Tone(
-          background: TravexColors.primary,
-          foreground: TravexColors.white,
-          icon: Icons.check_circle_rounded,
+          color: TravexColors.primary,
+          icon: Icons.check_circle_outline_rounded,
           type: ToastificationType.success,
         ),
     };
   }
 }
-

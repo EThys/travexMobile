@@ -39,6 +39,8 @@ class Routes {
   /// La version vient de [Constantes.apiVersion].
   static const String apiAuthRegister = '${Constantes.apiVersion}/auth/register';
   static const String apiAuthLogin = '${Constantes.apiVersion}/auth/login';
+  static const String apiAuthVerifyPhone = '${Constantes.apiVersion}/auth/verify-phone';
+  static const String apiAuthResendOtp = '${Constantes.apiVersion}/auth/resend-otp';
   static const String apiAuthLogout = '${Constantes.apiVersion}/auth/logout';
   static const String apiAuthMe = '${Constantes.apiVersion}/auth/me';
   static const String apiAuthForgotPassword = '${Constantes.apiVersion}/auth/forgot-password';

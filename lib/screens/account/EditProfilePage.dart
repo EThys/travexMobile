@@ -10,8 +10,11 @@ import 'package:travex/models/country_model.dart';
 import 'package:travex/models/user_model.dart';
 import 'package:travex/theme/travex_colors.dart';
 import 'package:travex/theme/travex_typography.dart';
+import 'package:travex/utils/auth_identifiant.dart';
+import 'package:travex/utils/country_codes.dart';
 import 'package:travex/utils/offline_network_image.dart';
 import 'package:travex/widgets/account/city_suggest_field.dart';
+import 'package:travex/widgets/auth/country_code_picker.dart';
 import 'package:travex/widgets/app/app_toast.dart';
 import 'package:travex/widgets/app/form_shimmer.dart';
 
@@ -35,6 +38,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
   UserModel? _user;
   List<CountryModel> _countries = [];
   CountryModel? _country;
+  Map<String, String> _dialCountry = defaultCountryCode();
   String? _gender;
   DateTime? _birthDate;
   File? _localPhoto;
@@ -86,7 +90,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
     final email = _emailCtrl.text.trim();
     if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) return false;
     final phone = _phoneCtrl.text.trim();
-    if (phone.isNotEmpty && !RegExp(r'^\+?[0-9\s().-]{7,20}$').hasMatch(phone)) {
+    if (phone.isNotEmpty && phone.replaceAll(RegExp(r'\D'), '').length < 8) {
       return false;
     }
     return true;
@@ -117,7 +121,9 @@ class _EditProfilePageState extends State<EditProfilePage> {
     _nameCtrl.text = user.name;
     _lastNameCtrl.text = user.lastName ?? '';
     _emailCtrl.text = user.email;
-    _phoneCtrl.text = user.phone ?? '';
+    final phone = splitStoredPhone(user.phone);
+    _dialCountry = phone.country;
+    _phoneCtrl.text = phone.local;
     _cityCtrl.text = user.profile?.city ?? '';
     _birthDate = user.profile?.dateOfBirth;
     final gender = user.profile?.gender;
@@ -127,6 +133,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
   }
 
   void _goTo(int step) {
+    FocusManager.instance.primaryFocus?.unfocus();
     setState(() => _step = step);
     _pageController.animateToPage(
       step,
@@ -267,10 +274,10 @@ class _EditProfilePageState extends State<EditProfilePage> {
       _toast('La photo doit faire moins de 2 Mo.', kind: AppToastKind.warning);
       return;
     }
+    final previousPhoto = _localPhoto;
     setState(() {
       _localPhoto = file;
       _photoBusy = true;
-      _photoChanged = true;
     });
     final result = await _profile.uploadAvatar(shot.path);
     if (!mounted) return;
@@ -282,7 +289,11 @@ class _EditProfilePageState extends State<EditProfilePage> {
     setState(() {
       _photoBusy = false;
       if (result.success && result.user != null) {
-        _user = _user?.copyWith(avatarUrl: result.user!.avatarUrl) ?? result.user;
+        _photoChanged = true;
+        _user = result.user;
+        _localPhoto = null;
+      } else {
+        _localPhoto = previousPhoto;
       }
     });
     print(
@@ -331,7 +342,13 @@ class _EditProfilePageState extends State<EditProfilePage> {
       'date_of_birth': _birthDate == null ? null : _date(_birthDate!),
     };
     final phone = _phoneCtrl.text.trim();
-    if (phone.isNotEmpty) payload['phone'] = phone;
+    if (phone.isNotEmpty) {
+      payload['phone'] = buildLoginIdentifiant(
+        contactTrimmed: phone,
+        countryCode: _dialCountry['code'] ?? '+243',
+        isPhone: true,
+      );
+    }
     final city = _cityCtrl.text.trim();
     if (city.isNotEmpty) payload['city'] = city;
     if (_country != null) payload['country_id'] = _country!.id;
@@ -423,10 +440,11 @@ class _EditProfilePageState extends State<EditProfilePage> {
                                       autocorrect: false,
                                       textInputAction: TextInputAction.next,
                                     ),
-                                    _LineField(
+                                    DialPhoneField(
                                       controller: _phoneCtrl,
-                                      hint: 'Téléphone',
-                                      keyboardType: TextInputType.phone,
+                                      country: _dialCountry,
+                                      onCountry: (country) =>
+                                          setState(() => _dialCountry = country),
                                       textInputAction: TextInputAction.done,
                                     ),
                                   ],

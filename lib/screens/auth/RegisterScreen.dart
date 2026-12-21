@@ -8,8 +8,7 @@ import 'package:travex/theme/travex_typography.dart';
 import 'package:travex/utils/Routes.dart';
 import 'package:travex/utils/auth_identifiant.dart';
 import 'package:travex/utils/country_codes.dart';
-import 'package:travex/utils/local_phone_formatter.dart';
-import 'package:travex/utils/login_route_args.dart';
+import 'package:travex/utils/otp_route_args.dart';
 import 'package:travex/widgets/app/app_toast.dart';
 import 'package:travex/widgets/auth/country_code_picker.dart';
 
@@ -117,6 +116,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }
 
   void _goTo(int step) {
+    FocusManager.instance.primaryFocus?.unfocus();
     setState(() => _step = step);
     _pageController
         .animateToPage(
@@ -187,21 +187,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
       return;
     }
 
-    final session = await _auth.login(
-      identifier: email,
-      password: _passwordCtrl.text,
-    );
     if (!mounted) return;
     setState(() => _loading = false);
-    if (!session.success) {
-      _toast(session.message);
-      Navigator.of(context).pushReplacementNamed(
-        Routes.loginRoute,
-        arguments: LoginRouteArgs(contact: email, isPhone: false),
-      );
-      return;
-    }
-    Navigator.of(context).pushReplacementNamed(Routes.bottomPageRoute);
+    _toast(created.message, kind: AppToastKind.success);
+    Navigator.of(context).pushReplacementNamed(
+      Routes.otpVerificationRoute,
+      arguments: OtpRouteArgs(
+        phone: phone,
+        email: email,
+        password: _passwordCtrl.text,
+      ),
+    );
   }
 
   @override
@@ -270,30 +266,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       primaryLabel: 'Suivant',
                       enabled: _phoneReady,
                       onPrimary: _next,
-                      child: IntrinsicHeight(
-                        child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          CountryCodePicker(
-                            selected: _country,
-                            onChanged: (c) => setState(() => _country = c),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: _LineField(
-                              controller: _phoneCtrl,
-                              focusNode: _phoneFocus,
-                              hint: 'Numéro',
-                              keyboardType: TextInputType.phone,
-                              inputFormatters: const [
-                                LocalPhoneInputFormatter(),
-                              ],
-                              textInputAction: TextInputAction.done,
-                              onSubmitted: (_) => _next(),
-                            ),
-                          ),
-                        ],
-                        ),
+                      child: DialPhoneField(
+                        controller: _phoneCtrl,
+                        focusNode: _phoneFocus,
+                        country: _country,
+                        onCountry: (c) => setState(() => _country = c),
+                        textInputAction: TextInputAction.done,
+                        onSubmitted: (_) => _next(),
                       ),
                     ),
                     _XStep(
@@ -494,7 +473,6 @@ class _LineField extends StatelessWidget {
   final TextInputType? keyboardType;
   final TextCapitalization textCapitalization;
   final TextInputAction? textInputAction;
-  final List<TextInputFormatter>? inputFormatters;
   final Widget? suffix;
   final ValueChanged<String>? onSubmitted;
 
@@ -507,7 +485,6 @@ class _LineField extends StatelessWidget {
     this.keyboardType,
     this.textCapitalization = TextCapitalization.none,
     this.textInputAction,
-    this.inputFormatters,
     this.suffix,
     this.onSubmitted,
   });
@@ -522,7 +499,6 @@ class _LineField extends StatelessWidget {
       keyboardType: keyboardType,
       textCapitalization: textCapitalization,
       textInputAction: textInputAction,
-      inputFormatters: inputFormatters,
       onSubmitted: onSubmitted,
       style: TravexTypography.style(
         fontSize: 18,

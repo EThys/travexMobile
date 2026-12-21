@@ -131,6 +131,43 @@ class AuthentificationCtrl {
     );
   }
 
+  Future<AuthResult> verifyPhone({
+    required String phone,
+    required String code,
+  }) async {
+    final response = await postData(Routes.apiAuthVerifyPhone, {
+      'phone': phone.trim(),
+      'code': code.trim(),
+    });
+    if (!response.status) {
+      return AuthResult(success: false, message: _message(response));
+    }
+    return AuthResult(
+      success: true,
+      message: _successMessage(
+        response,
+        'Votre numéro de téléphone a été vérifié.',
+      ),
+      user: _userFrom(response.data),
+    );
+  }
+
+  Future<AuthResult> resendPhoneOtp({required String phone}) async {
+    final response = await postData(Routes.apiAuthResendOtp, {
+      'phone': phone.trim(),
+    });
+    if (!response.status) {
+      return AuthResult(success: false, message: _message(response));
+    }
+    return AuthResult(
+      success: true,
+      message: _successMessage(
+        response,
+        'Si ce numéro correspond à un compte non vérifié, un nouveau code sera envoyé.',
+      ),
+    );
+  }
+
   Future<AuthResult> login({
     required String identifier,
     required String password,
