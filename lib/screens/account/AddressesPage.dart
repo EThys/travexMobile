@@ -9,6 +9,7 @@ import 'package:travex/theme/travex_typography.dart';
 import 'package:travex/utils/Routes.dart';
 import 'package:travex/widgets/app/app_toast.dart';
 import 'package:travex/widgets/app/form_shimmer.dart';
+import 'package:travex/widgets/app/travex_pull_refresh.dart';
 
 class AddressesPage extends StatefulWidget {
   const AddressesPage({super.key});
@@ -150,7 +151,7 @@ class _AddressesPageState extends State<AddressesPage> {
             ),
       body: _loading
           ? const AddressCardsShimmer()
-          : RefreshIndicator(
+          : TravexPullRefresh(
               onRefresh: () => _load(refresh: true),
               child: _buildBody(),
             ),

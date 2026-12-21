@@ -121,6 +121,7 @@ class _BecomeSellerPageState extends State<BecomeSellerPage> {
   }
 
   void _goTo(int step) {
+    FocusManager.instance.primaryFocus?.unfocus();
     setState(() => _step = step);
     _pageController.animateToPage(
       step,

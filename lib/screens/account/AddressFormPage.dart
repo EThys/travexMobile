@@ -199,6 +199,7 @@ class _AddressFormPageState extends State<AddressFormPage> with WidgetsBindingOb
   }
 
   void _goTo(int step) {
+    FocusManager.instance.primaryFocus?.unfocus();
     setState(() => _step = step);
     _pageController.animateToPage(
       step,
