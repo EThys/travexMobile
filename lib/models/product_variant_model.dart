@@ -6,6 +6,7 @@ class ProductVariantModel {
   final int productId;
   final String name;
   final num? price;
+  final num? effectivePrice;
   final Map<String, dynamic>? attributes;
   final String status;
   final DateTime? createdAt;
@@ -16,6 +17,7 @@ class ProductVariantModel {
     required this.productId,
     required this.name,
     this.price,
+    this.effectivePrice,
     this.attributes,
     this.status = 'active',
     this.createdAt,
@@ -27,6 +29,7 @@ class ProductVariantModel {
         productId: asInt(json['product_id']) ?? 0,
         name: asString(json['name']) ?? '',
         price: asNum(json['price']),
+        effectivePrice: asNum(json['effective_price'] ?? json['price']),
         attributes: asMap(json['attributes']),
         status: asString(json['status']) ?? 'active',
         createdAt: asDate(json['created_at']),
@@ -38,6 +41,7 @@ class ProductVariantModel {
         'product_id': productId,
         'name': name,
         'price': price,
+        'effective_price': effectivePrice,
         'attributes': attributes,
         'status': status,
         'created_at': createdAt?.toIso8601String(),
@@ -45,4 +49,10 @@ class ProductVariantModel {
       };
 
   bool get isActive => status == 'active';
+
+  /// Prix facturé : celui de la variante, sinon celui du produit.
+  num chargedPrice(num productPrice) => effectivePrice ?? price ?? productPrice;
+
+  /// La variante n'a pas de prix propre : le prix de l'article s'applique.
+  bool get usesProductPrice => price == null;
 }

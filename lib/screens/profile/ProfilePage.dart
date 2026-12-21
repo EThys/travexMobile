@@ -294,8 +294,8 @@ class _ProfilePageState extends State<ProfilePage> {
                           _MenuItemData(
                             icon: Icons.inventory_2_rounded,
                             title: 'Ventes',
-                            subtitle: 'Annonces et commandes reçues',
-                            onTap: () => _soon('Ventes'),
+                            subtitle: 'Produits, photos et variantes',
+                            onTap: () => _open(Routes.productsRoute),
                           ),
                         ],
                       ),

@@ -2,6 +2,10 @@
 import 'package:travex/screens/account/AddressFormPage.dart';
 import 'package:travex/screens/account/BecomeSellerPage.dart';
 import 'package:travex/screens/account/EditProfilePage.dart';
+import 'package:travex/screens/account/ProductFormPage.dart';
+import 'package:travex/screens/account/ProductManagePage.dart';
+import 'package:travex/screens/account/ProductsPage.dart';
+import 'package:travex/models/product_model.dart';
 import 'package:travex/screens/account/ShopFormPage.dart';
 import 'package:travex/screens/account/ShopsPage.dart';
 import 'package:travex/screens/account/AddressesPage.dart';
@@ -85,6 +89,20 @@ class RoutesManager {
           );
         }
         return TravexPageRoute(settings: r, builder: (_) => const ShopFormPage());
+      case Routes.productsRoute:
+        return TravexPageRoute(settings: r, builder: (_) => const ProductsPage());
+      case Routes.productFormRoute:
+        final product = r.arguments is ProductModel ? r.arguments as ProductModel : null;
+        return TravexPageRoute(
+          settings: r,
+          builder: (_) => ProductFormPage(product: product),
+        );
+      case Routes.productManageRoute:
+        final productId = r.arguments is int ? r.arguments as int : 0;
+        return TravexPageRoute(
+          settings: r,
+          builder: (_) => ProductManagePage(productId: productId),
+        );
       case Routes.addressFormRoute:
         final formArgs = r.arguments;
         if (formArgs is AddressFormArgs) {

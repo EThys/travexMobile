@@ -38,26 +38,32 @@ class ProfileCtrl {
     return UserModel.fromJson(map);
   }
 
-  /// L’API renvoie parfois `http://localhost/...`. On le ramène vers l’hôte actif.
+  /// L’API renvoie `/storage/...` ou parfois `http://localhost/...`.
+  /// On ramène le chemin vers l’hôte actif, sans doubler `/storage/`.
   static String? mediaUrl(String? raw) {
     final value = raw?.trim();
     if (value == null || value.isEmpty) return null;
-    if (!value.startsWith('http')) {
-      final path = value.startsWith('storage/') ? value.substring(8) : value;
-      return '${Constantes.URL_IMAGES}$path';
-    }
+
     final uri = Uri.tryParse(value);
-    final base = Uri.tryParse(Constantes.activeServer);
-    if (uri == null || base == null) return value;
-    const localHosts = {'localhost', '127.0.0.1', '10.0.2.2'};
-    if (!localHosts.contains(uri.host)) return value;
-    return uri
-        .replace(
-          scheme: base.scheme,
-          host: base.host,
-          port: base.hasPort ? base.port : null,
-        )
-        .toString();
+    if (uri != null && uri.hasScheme) {
+      final base = Uri.tryParse(Constantes.activeServer);
+      const localHosts = {'localhost', '127.0.0.1', '10.0.2.2'};
+      if (base == null ||
+          (!localHosts.contains(uri.host) && uri.host != base.host)) {
+        return value;
+      }
+    }
+
+    var path = (uri != null && uri.hasScheme) ? uri.path : value;
+    path = path.replaceAll('\\', '/');
+    while (path.startsWith('/')) {
+      path = path.substring(1);
+    }
+    while (path.startsWith('storage/')) {
+      path = path.substring(8);
+    }
+    if (path.isEmpty) return null;
+    return '${Constantes.URL_IMAGES}$path';
   }
 
   /// Profil déjà enregistré sur l'appareil. L'API n'est pas appelée.

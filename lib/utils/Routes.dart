@@ -34,6 +34,9 @@ class Routes {
   static const String becomeSellerRoute = "becomeSeller";
   static const String shopsRoute = "shops";
   static const String shopFormRoute = "shopForm";
+  static const String productsRoute = "products";
+  static const String productFormRoute = "productForm";
+  static const String productManageRoute = "productManage";
 
   /// Chemins API, relatifs à [Constantes.BASE_URL] (`http://<ip>:8000/api/`).
   /// La version vient de [Constantes.apiVersion].
