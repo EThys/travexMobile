@@ -57,10 +57,13 @@ class Routes {
   static const String apiProducts = '${Constantes.apiVersion}/products';
   static const String apiCategories = '${Constantes.apiVersion}/categories';
   static const String apiCurrencies = '${Constantes.apiVersion}/currencies';
+  static const String apiCart = '${Constantes.apiVersion}/cart';
+  static const String apiCartItems = '$apiCart/items';
   static const String apiCatalogProducts = '${Constantes.apiVersion}/catalog/products';
   static const String apiCatalogShops = '${Constantes.apiVersion}/catalog/shops';
   static const String apiCatalogCategories = '${Constantes.apiVersion}/catalog/categories';
 
+  static String apiCartItem(int id) => '$apiCartItems/$id';
   static String apiCatalogProduct(int id) => '$apiCatalogProducts/$id';
   static String apiCatalogShop(int id) => '$apiCatalogShops/$id';
 

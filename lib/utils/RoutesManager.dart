@@ -27,6 +27,7 @@ import 'package:travex/utils/login_route_args.dart';
 import 'package:travex/utils/otp_route_args.dart';
 import 'package:travex/data/demo_listings.dart';
 import 'package:travex/data/home_categories.dart';
+import 'package:travex/screens/commerce/CartPage.dart';
 import 'package:travex/screens/market/CategoryPage.dart';
 
 class RoutesManager {
@@ -147,8 +148,9 @@ class RoutesManager {
           settings: r,
           builder: (_) => CategoryPage(category: category),
         );
-      case Routes.searchRoute:
       case Routes.cartRoute:
+        return TravexPageRoute(settings: r, builder: (_) => const CartPage());
+      case Routes.searchRoute:
       case Routes.favoritesRoute:
       case Routes.createListingRoute:
       case Routes.helpSupportRoute:

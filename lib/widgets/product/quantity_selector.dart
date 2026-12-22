@@ -35,12 +35,13 @@ class QuantitySelector extends StatelessWidget {
     final canInc = value < max && onChanged != null;
     final btnSize = dense ? 32.0 : height;
 
+    final colors = TravexScheme.of(context);
     return Container(
       height: height,
       decoration: BoxDecoration(
-        color: TravexColors.surface,
+        color: colors.canvas,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: TravexColors.border),
+        border: Border.all(color: colors.line),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -66,7 +67,7 @@ class QuantitySelector extends StatelessWidget {
                 style: TextStyle(
                   fontWeight: FontWeight.w800,
                   fontSize: dense ? 14 : 16,
-                  color: TravexColors.textMain,
+                  color: colors.text,
                 ),
               ),
             ),
@@ -109,7 +110,9 @@ class _QtyBtn extends StatelessWidget {
           child: Icon(
             icon,
             size: 20,
-            color: enabled ? TravexColors.textMain : TravexColors.border,
+            color: enabled
+                ? TravexScheme.of(context).text
+                : TravexScheme.of(context).line,
           ),
         ),
       ),
