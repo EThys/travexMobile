@@ -229,14 +229,29 @@ class _BottomNavBarState extends State<BottomNavBar> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: _feedMode ? TravexColors.primaryDark : TravexColors.white,
-      body: IndexedStack(index: _index, children: _pages),
-      bottomNavigationBar: _MarketDock(
-        index: _index,
-        selling: _selling,
-        onSelected: _select,
-        onSell: _onSell,
+    final colors = TravexScheme.of(context);
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: (_feedMode || dark
+              ? SystemUiOverlayStyle.light
+              : SystemUiOverlayStyle.dark)
+          .copyWith(
+        statusBarColor: Colors.transparent,
+        systemNavigationBarColor: Colors.transparent,
+        systemNavigationBarDividerColor: Colors.transparent,
+        systemNavigationBarContrastEnforced: false,
+      ),
+      child: Scaffold(
+        extendBody: true,
+        backgroundColor:
+            _feedMode ? TravexColors.primaryDark : colors.canvas,
+        body: IndexedStack(index: _index, children: _pages),
+        bottomNavigationBar: _MarketDock(
+          index: _index,
+          selling: _selling,
+          onSelected: _select,
+          onSell: _onSell,
+        ),
       ),
     );
   }
@@ -303,33 +318,48 @@ class _MarketDock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = TravexScheme.of(context);
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-        child: Container(
-          height: 72,
-          decoration: BoxDecoration(
-            color: colors.card,
-            borderRadius: BorderRadius.circular(28),
-            border: Border.all(color: colors.line),
-            boxShadow: [
-              BoxShadow(
-                color: TravexColors.primaryDark.withValues(alpha: 0.12),
-                blurRadius: 24,
-                offset: const Offset(0, 10),
-              ),
-            ],
-          ),
-          child: Row(
-            children: [
-              _item(context, 0, _tabs[0]),
-              _item(context, 1, _tabs[1]),
-              _sellButton(),
-              _item(context, 3, _tabs[2]),
-              _item(context, 4, _tabs[3]),
-            ],
+    return Material(
+      type: MaterialType.transparency,
+      child: SafeArea(
+        top: false,
+        minimum: const EdgeInsets.only(bottom: 6),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(18, 0, 18, 4),
+          child: SizedBox(
+            height: 92,
+            child: Stack(
+              clipBehavior: Clip.none,
+              alignment: Alignment.bottomCenter,
+              children: [
+                Container(
+                  height: 68,
+                  decoration: BoxDecoration(
+                    color: TravexColors.white,
+                    borderRadius: BorderRadius.circular(34),
+                    boxShadow: [
+                      BoxShadow(
+                        color: TravexColors.primaryDark.withValues(alpha: 0.10),
+                        blurRadius: 28,
+                        offset: const Offset(0, 12),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    children: [
+                      _item(context, 0, _tabs[0]),
+                      _item(context, 1, _tabs[1]),
+                      const SizedBox(width: 76),
+                      _item(context, 3, _tabs[2]),
+                      _item(context, 4, _tabs[3]),
+                    ],
+                  ),
+                ),
+                Positioned(
+                  top: 0,
+                  child: _sellButton(),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -338,84 +368,65 @@ class _MarketDock extends StatelessWidget {
 
   Widget _item(BuildContext context, int tabIndex, _DockTab tab) {
     final selected = index == tabIndex;
-    final colors = TravexScheme.of(context);
-    final ink = selected ? colors.text : colors.muted;
+    final ink = selected ? TravexColors.primary : TravexColors.textMuted;
     return Expanded(
-      child: InkWell(
-        onTap: () => onSelected(tabIndex),
-        borderRadius: BorderRadius.circular(22),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 180),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-              decoration: BoxDecoration(
-                color: selected
-                    ? TravexColors.primary.withValues(alpha: 0.16)
-                    : Colors.transparent,
-                borderRadius: BorderRadius.circular(999),
-              ),
-              child: Icon(
-                selected ? tab.active : tab.icon,
-                size: 22,
-                color: ink,
-              ),
+      child: Semantics(
+        button: true,
+        selected: selected,
+        label: tab.label,
+        child: InkWell(
+          onTap: () => onSelected(tabIndex),
+          borderRadius: BorderRadius.circular(22),
+          child: Center(
+            child: Icon(
+              selected ? tab.active : tab.icon,
+              size: 26,
+              color: ink,
             ),
-            const SizedBox(height: 2),
-            Text(
-              tab.label,
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
-                color: ink,
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
   }
 
   Widget _sellButton() {
-    final selected = index == 2;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
+    return Semantics(
+      button: true,
+      label: 'Publier',
       child: GestureDetector(
         onTap: selling ? null : onSell,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 180),
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(
-                gradient: TravexColors.gradientBrand,
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: selected ? TravexColors.primaryDark : Colors.transparent,
-                  width: 2,
+        child: Container(
+          width: 78,
+          height: 78,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: TravexColors.primary.withValues(alpha: 0.16),
+          ),
+          child: Container(
+            width: 62,
+            height: 62,
+            decoration: BoxDecoration(
+              gradient: TravexColors.gradientBrand,
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: TravexColors.primary.withValues(alpha: 0.38),
+                  blurRadius: 16,
+                  offset: const Offset(0, 8),
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: TravexColors.primary.withValues(alpha: 0.35),
-                    blurRadius: 14,
-                    offset: const Offset(0, 6),
-                  ),
-                ],
-              ),
-              child: selling
-                  ? const Padding(
-                      padding: EdgeInsets.all(12),
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2.2,
-                        color: TravexColors.white,
-                      ),
-                    )
-                  : const Icon(Icons.add_rounded, color: TravexColors.white, size: 28),
+              ],
             ),
-          ],
+            child: selling
+                ? const Padding(
+                    padding: EdgeInsets.all(18),
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.2,
+                      color: TravexColors.white,
+                    ),
+                  )
+                : const Icon(Icons.add_rounded, color: TravexColors.white, size: 32),
+          ),
         ),
       ),
     );

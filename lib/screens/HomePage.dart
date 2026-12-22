@@ -16,6 +16,7 @@ import 'package:travex/utils/Constantes.dart';
 import 'package:travex/utils/Routes.dart';
 import 'package:travex/widgets/app/app_search_field.dart';
 import 'package:travex/widgets/app/app_skeleton.dart';
+import 'package:travex/widgets/app/travex_dock_inset.dart';
 import 'package:travex/widgets/app/travex_pull_refresh.dart';
 import 'package:travex/widgets/market/market_shop_card.dart';
 import 'package:travex/widgets/product/product_card.dart';
@@ -346,7 +347,7 @@ class _HomePageState extends State<HomePage> {
               20,
               8,
               20,
-              28,
+              28 + travexDockScrollInset(context),
             ),
             child: Text(
               _error ?? 'Aucune publication pour le moment.',
@@ -359,7 +360,7 @@ class _HomePageState extends State<HomePage> {
             20,
             0,
             20,
-            28,
+            28 + travexDockScrollInset(context),
           ),
           sliver: SliverGrid(
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -495,7 +496,7 @@ class _HomePageState extends State<HomePage> {
           20,
           0,
           20,
-          28,
+          28 + travexDockScrollInset(context),
         ),
         sliver: SliverGrid(
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(

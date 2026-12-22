@@ -13,6 +13,8 @@ import 'package:travex/utils/Routes.dart';
 import 'package:travex/utils/StockageKeys.dart';
 import 'package:travex/utils/travex_intents.dart';
 import 'package:travex/widgets/app/app_toast.dart';
+import 'package:travex/widgets/app/travex_dock_inset.dart';
+import 'package:travex/widgets/app/travex_pull_refresh.dart';
 import 'package:travex/widgets/product/product_shared.dart';
 
 class ProfilePage extends StatefulWidget {
@@ -174,6 +176,7 @@ class _ProfilePageState extends State<ProfilePage> {
 
   Future<void> _openEditor() async {
     await Navigator.of(context).pushNamed(Routes.editProfileRoute);
+    if (_isLoggedIn) await ProfileCtrl().show(refresh: true);
     if (mounted) setState(() {});
   }
 
@@ -190,13 +193,17 @@ class _ProfilePageState extends State<ProfilePage> {
     const headerGreen = Color(0xFF1E1B4B);
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
+      value: SystemUiOverlayStyle.light.copyWith(
+        statusBarColor: Colors.transparent,
+        systemNavigationBarColor: Colors.transparent,
+        systemNavigationBarDividerColor: Colors.transparent,
+        systemNavigationBarContrastEnforced: false,
+      ),
       child: Scaffold(
-        backgroundColor: headerGreen,
-        body: RefreshIndicator(
-          color: TravexColors.primaryLight,
-          backgroundColor: headerGreen,
-          edgeOffset: MediaQuery.paddingOf(context).top + 56,
+        backgroundColor: TravexScheme.of(context).canvas,
+        body: TravexPullRefresh(
+          dark: true,
+          top: MediaQuery.paddingOf(context).top + 64,
           onRefresh: _refresh,
           child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
@@ -403,7 +410,9 @@ class _ProfilePageState extends State<ProfilePage> {
                               ],
                             ),
                     ),
-                    const SizedBox(height: 36),
+                    SizedBox(
+                      height: 36 + travexDockScrollInset(context),
+                    ),
                   ],
                 ),
               ),
