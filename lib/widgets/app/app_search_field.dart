@@ -11,6 +11,8 @@ class AppSearchField extends StatefulWidget {
   final VoidCallback? onFilterTap;
   final bool autofocus;
   final bool showFilter;
+  final bool readOnly;
+  final VoidCallback? onTap;
 
   /// Vrai quand le champ est posé sur le vert de la barre.
   final bool onBrand;
@@ -25,6 +27,8 @@ class AppSearchField extends StatefulWidget {
     this.autofocus = false,
     this.showFilter = false,
     this.onBrand = false,
+    this.readOnly = false,
+    this.onTap,
   });
 
   @override
@@ -82,6 +86,8 @@ class _AppSearchFieldState extends State<AppSearchField> {
             child: TextField(
               controller: _controller,
               autofocus: widget.autofocus,
+              readOnly: widget.readOnly,
+              onTap: widget.onTap,
               onChanged: widget.onChanged,
               onSubmitted: widget.onSubmitted,
               textInputAction: TextInputAction.search,

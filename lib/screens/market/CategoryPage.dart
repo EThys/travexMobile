@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:travex/data/demo_listings.dart';
+import 'package:travex/controllers/CatalogBrowseCtrl.dart';
+import 'package:travex/data/catalog_listing.dart';
 import 'package:travex/data/home_categories.dart';
 import 'package:travex/models/listing.dart';
 import 'package:travex/theme/travex_colors.dart';
@@ -22,14 +23,40 @@ class CategoryPage extends StatefulWidget {
 }
 
 class _CategoryPageState extends State<CategoryPage> {
+  final _catalog = CatalogBrowseCtrl();
   final Set<String> _liked = {};
+  List<TravexListing> _source = const [];
+  bool _loading = true;
   _CatalogFilter _filter = _CatalogFilter.all;
   _CatalogSort _sort = _CatalogSort.featured;
 
-  List<TravexListing> get _visible {
-    final source = List<TravexListing>.of(
-      listingsForHomeCategory(widget.category.id),
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final categoryId = int.tryParse(widget.category.id);
+    final result = await _catalog.products(
+      refresh: true,
+      categoryId: widget.category.id == 'all' ? null : categoryId,
     );
+    if (!mounted) return;
+    var items = result.data ?? const <TravexListing>[];
+    if (widget.category.id != 'all' && categoryId == null) {
+      items = items
+          .where((item) => item.category == widget.category.label)
+          .toList();
+    }
+    setState(() {
+      _loading = false;
+      _source = items;
+    });
+  }
+
+  List<TravexListing> get _visible {
+    final source = List<TravexListing>.of(_source);
     final filtered = source.where((item) {
       switch (_filter) {
         case _CatalogFilter.kinshasa:
@@ -62,7 +89,7 @@ class _CategoryPageState extends State<CategoryPage> {
       Routes.productDetailRoute,
       arguments: ProductDetailArgs(
         listing: listing,
-        similar: similarListingsFor(listing),
+        similar: similarCatalogListings(listing, _source),
       ),
     );
   }
@@ -157,7 +184,9 @@ class _CategoryPageState extends State<CategoryPage> {
               ),
             ),
             Expanded(
-              child: items.isEmpty
+              child: _loading
+                  ? const Center(child: CircularProgressIndicator())
+                  : items.isEmpty
                   ? Center(
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 32),

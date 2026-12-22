@@ -62,7 +62,11 @@ Future<dynamic> getData(String url_api, {String? token}) async {
 
 /// Comme [getData], mais renvoie le corps JSON pour **401 / 403 / 400** lorsqu’il est décodable
 /// (ex. `{ "message": "… compte … certifié" }`). [getData] renvoie `null` dans ces cas.
-Future<dynamic> getDataAllowErrorJson(String url_api, {String? token}) async {
+Future<dynamic> getDataAllowErrorJson(
+  String url_api, {
+  String? token,
+  Map<String, String>? extraHeaders,
+}) async {
   try {
     var urlStr = url_api.startsWith("http") ? url_api : '${Constantes.BASE_URL}$url_api';
     var url = Uri.parse(urlStr);
@@ -70,6 +74,9 @@ Future<dynamic> getDataAllowErrorJson(String url_api, {String? token}) async {
     var headers = {
       "Content-Type": "application/json",
     };
+    if (extraHeaders != null) {
+      headers.addAll(extraHeaders);
+    }
     if (tkn.isNotEmpty) {
       headers["Authorization"] = "Bearer $tkn";
     }

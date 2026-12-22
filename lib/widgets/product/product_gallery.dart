@@ -11,6 +11,7 @@ class ProductGallery extends StatefulWidget {
   final List<String> imageUrls;
   final double height;
   final BorderRadius borderRadius;
+  final int page;
   final String? heroTag;
   final ValueChanged<int>? onPageChanged;
   final VoidCallback? onImageTap;
@@ -21,6 +22,7 @@ class ProductGallery extends StatefulWidget {
     required this.imageUrls,
     this.height = 360,
     this.borderRadius = BorderRadius.zero,
+    this.page = 0,
     this.heroTag,
     this.onPageChanged,
     this.onImageTap,
@@ -47,8 +49,12 @@ class _ProductGalleryState extends State<ProductGallery> {
   @override
   void didUpdateWidget(ProductGallery oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.imageUrls.length != widget.imageUrls.length) {
-      _index = 0;
+    if (widget.imageUrls.isEmpty) return;
+    final next = widget.page.clamp(0, widget.imageUrls.length - 1);
+    if (oldWidget.imageUrls.length != widget.imageUrls.length ||
+        (widget.page != oldWidget.page && next != _index)) {
+      _index = next;
+      if (_controller.hasClients) _controller.jumpToPage(next);
       _armAutoplay();
     }
   }
@@ -63,7 +69,7 @@ class _ProductGalleryState extends State<ProductGallery> {
   void _armAutoplay() {
     _autoplay?.cancel();
     if (_holding || widget.imageUrls.length < 2) return;
-    _autoplay = Timer(const Duration(seconds: 3), _advance);
+    _autoplay = Timer(const Duration(seconds: 6), _advance);
   }
 
   void _advance() {

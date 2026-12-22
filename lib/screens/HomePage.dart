@@ -2,17 +2,22 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
-import 'package:travex/data/demo_listings.dart';
+import 'package:travex/controllers/CartCtrl.dart';
+import 'package:travex/controllers/CatalogBrowseCtrl.dart';
+import 'package:travex/data/catalog_listing.dart';
 import 'package:travex/data/home_categories.dart';
 import 'package:travex/models/listing.dart';
+import 'package:travex/models/shop_model.dart';
 import 'package:travex/theme/travex_colors.dart';
 import 'package:travex/theme/travex_typography.dart';
 import 'package:travex/utils/Constantes.dart';
 import 'package:travex/utils/Routes.dart';
 import 'package:travex/widgets/app/app_search_field.dart';
-import 'package:travex/widgets/app/app_toast.dart';
 import 'package:travex/widgets/app/app_skeleton.dart';
+import 'package:travex/widgets/app/travex_pull_refresh.dart';
+import 'package:travex/widgets/market/market_shop_card.dart';
 import 'package:travex/widgets/product/product_card.dart';
 import 'package:travex/widgets/product/product_shared.dart';
 
@@ -24,9 +29,15 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
+  final _catalog = CatalogBrowseCtrl();
   final Set<String> _liked = {};
+  List<TravexListing> _listings = const [];
+  List<ShopModel> _shops = const [];
+  List<HomeCategory> _categories = homeCategories;
   bool _loading = true;
   bool _onBrand = false;
+  int _cartCount = 0;
+  String? _error;
 
   bool _onScroll(ScrollNotification notification) {
     if (notification.metrics.axis != Axis.vertical || notification.depth != 0) {
@@ -40,43 +51,110 @@ class _HomePageState extends State<HomePage> {
   @override
   void initState() {
     super.initState();
+    CartCtrl.count.addListener(_onCartCount);
+    _cartCount = CartCtrl.count.value;
     _loadMarket();
+    CartCtrl().show();
+  }
+
+  void _onCartCount() {
+    if (!mounted) return;
+    setState(() => _cartCount = CartCtrl.count.value);
+  }
+
+  @override
+  void dispose() {
+    CartCtrl.count.removeListener(_onCartCount);
+    super.dispose();
   }
 
   Future<void> _loadMarket() async {
-    if (!_loading && mounted) setState(() => _loading = true);
-    await Future<void>.delayed(const Duration(milliseconds: 850));
-    if (mounted) setState(() => _loading = false);
+    if (_listings.isEmpty && _shops.isEmpty) {
+      final cachedProducts = await _catalog.products();
+      final cachedShops = await _catalog.shops();
+      if (mounted &&
+          ((cachedProducts.data?.isNotEmpty ?? false) ||
+              (cachedShops.data?.isNotEmpty ?? false))) {
+        setState(() {
+          _loading = false;
+          _listings = cachedProducts.data ?? _listings;
+          _shops = cachedShops.data ?? _shops;
+        });
+      } else if (!_loading && mounted) {
+        setState(() => _loading = true);
+      }
+    }
+    final products = await _catalog.products(refresh: true);
+    final shops = await _catalog.shops(refresh: true);
+    final categories = await _catalog.categories();
+    if (!mounted) return;
+    setState(() {
+      _loading = false;
+      if (products.data != null && products.data!.isNotEmpty) {
+        _listings = products.data!;
+      } else if (products.success) {
+        _listings = products.data ?? const [];
+      }
+      if (shops.data != null && shops.data!.isNotEmpty) {
+        _shops = shops.data!;
+      } else if (shops.success) {
+        _shops = shops.data ?? const [];
+      }
+      if (categories.data != null && categories.data!.isNotEmpty) {
+        _categories = [
+          homeCategories.first,
+          for (final category in categories.data!)
+            HomeCategory(
+              id: '${category.id}',
+              label: category.name,
+              icon: iconForCategoryName(category.name),
+            ),
+        ];
+      }
+      _error = products.success ? null : products.message;
+    });
   }
 
   List<TravexListing> get _abroad =>
-      demoListings.where((item) => item.isOutsideCongo).toList();
+      _listings.where((item) => item.isOutsideCongo).toList();
 
   List<TravexListing> get _local =>
-      demoListings.where((item) => !item.isOutsideCongo).toList();
+      _listings.where((item) => !item.isOutsideCongo).toList();
 
   void _open(TravexListing listing) {
     Navigator.of(context).pushNamed(
       Routes.productDetailRoute,
       arguments: ProductDetailArgs(
         listing: listing,
-        similar: similarListingsFor(listing),
+        similar: similarCatalogListings(listing, _listings),
       ),
+    );
+  }
+
+  void _openShop(ShopModel shop) {
+    Navigator.of(context).pushNamed(
+      Routes.catalogShopRoute,
+      arguments: shop.id,
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final popular = demoListings.take(6).toList();
+    final popular = _listings.take(6).toList();
 
     final colors = TravexScheme.of(context);
 
-    final overlay = _onBrand
-        ? SystemUiOverlayStyle.dark.copyWith(statusBarColor: Colors.transparent)
-        : (Theme.of(context).brightness == Brightness.dark
+    final overlay = (_onBrand
+            ? SystemUiOverlayStyle.dark
+            : (Theme.of(context).brightness == Brightness.dark
                 ? SystemUiOverlayStyle.light
-                : SystemUiOverlayStyle.dark)
-            .copyWith(statusBarColor: Colors.transparent);
+                : SystemUiOverlayStyle.dark))
+        .copyWith(
+      statusBarColor: Colors.transparent,
+      systemNavigationBarColor: Colors.transparent,
+      systemNavigationBarDividerColor: Colors.transparent,
+      systemNavigationBarContrastEnforced: false,
+    );
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: overlay,
@@ -113,7 +191,7 @@ class _HomePageState extends State<HomePage> {
                 children: [
                   _HomeHeader(
                     onBrand: _onBrand,
-                    cartCount: 2,
+                    cartCount: _cartCount,
                     onCart: () =>
                         Navigator.of(context).pushNamed(Routes.cartRoute),
                     onNotify: () => Navigator.of(context)
@@ -123,12 +201,11 @@ class _HomePageState extends State<HomePage> {
                   AppSearchField(
                     onBrand: _onBrand,
                     hint: 'Rechercher un produit, une marque…',
+                    readOnly: true,
                     showFilter: true,
-                    onFilterTap: () => AppToast.show(
-                      context,
-                      message: 'Filtres — bientôt',
-                    ),
-                    onSubmitted: (_) =>
+                    onTap: () =>
+                        Navigator.of(context).pushNamed(Routes.searchRoute),
+                    onFilterTap: () =>
                         Navigator.of(context).pushNamed(Routes.searchRoute),
                   ),
                 ],
@@ -157,7 +234,11 @@ class _HomePageState extends State<HomePage> {
             children: [
               _HeroBanner(
                 onShop: () {
-                  if (demoListings.isNotEmpty) _open(demoListings.first);
+                  if (_listings.isNotEmpty) {
+                    _open(_listings.first);
+                  } else {
+                    Navigator.of(context).pushNamed(Routes.catalogShopsRoute);
+                  }
                 },
               ).animate().fadeIn(delay: 80.ms).scale(
                     begin: const Offset(0.98, 0.98),
@@ -170,10 +251,10 @@ class _HomePageState extends State<HomePage> {
                 height: 96,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
-                  itemCount: homeCategories.length,
+                  itemCount: _categories.length,
                   separatorBuilder: (_, __) => const SizedBox(width: 10),
                   itemBuilder: (context, i) {
-                    final cat = homeCategories[i];
+                    final cat = _categories[i];
                     return _CategoryChip(
                       category: cat,
                       onTap: () => Navigator.of(context).pushNamed(
@@ -184,11 +265,42 @@ class _HomePageState extends State<HomePage> {
                   },
                 ),
               ),
+              if (_shops.isNotEmpty) ...[
+                const SizedBox(height: 22),
+                _SectionHeader(
+                  title: 'Boutiques',
+                  action: 'Voir tout',
+                  onAction: () =>
+                      Navigator.of(context).pushNamed(Routes.catalogShopsRoute),
+                ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  height: 228,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: _shops.length,
+                    separatorBuilder: (_, __) => const SizedBox(width: 12),
+                    itemBuilder: (context, i) {
+                      final shop = _shops[i];
+                      return SizedBox(
+                        width: 156,
+                        child: MarketShopCard(
+                          shop: shop,
+                          onTap: () => _openShop(shop),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
               const SizedBox(height: 22),
               _SectionHeader(
-                title: 'Picks populaires',
+                title: 'Publications',
                 action: 'Voir tout',
-                onAction: () {},
+                onAction: () => Navigator.of(context).pushNamed(
+                  Routes.categoryRoute,
+                  arguments: homeCategories.first,
+                ),
               ),
               const SizedBox(height: 12),
             ],
@@ -228,15 +340,27 @@ class _HomePageState extends State<HomePage> {
         ),
       ),
       if (local.isEmpty)
-        const SliverToBoxAdapter(
+        SliverToBoxAdapter(
           child: Padding(
-            padding: EdgeInsets.fromLTRB(20, 8, 20, 28),
-            child: Text('Rien dans cette catégorie pour le moment.'),
+            padding: EdgeInsets.fromLTRB(
+              20,
+              8,
+              20,
+              28,
+            ),
+            child: Text(
+              _error ?? 'Aucune publication pour le moment.',
+            ),
           ),
         )
       else
         SliverPadding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
+          padding: EdgeInsets.fromLTRB(
+            20,
+            0,
+            20,
+            28,
+          ),
           sliver: SliverGrid(
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 2,
@@ -367,7 +491,12 @@ class _HomePageState extends State<HomePage> {
       ),
       const SliverToBoxAdapter(child: SizedBox(height: 12)),
       SliverPadding(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
+        padding: EdgeInsets.fromLTRB(
+          20,
+          0,
+          20,
+          28,
+        ),
         sliver: SliverGrid(
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 2,
@@ -407,7 +536,6 @@ class _HomePageState extends State<HomePage> {
     double refreshTriggerPullDistance,
     double refreshIndicatorExtent,
   ) {
-    final colors = TravexScheme.of(context);
     final pull = refreshTriggerPullDistance <= 0
         ? 0.0
         : (pulledExtent / refreshTriggerPullDistance).clamp(0.0, 1.0);
@@ -416,41 +544,9 @@ class _HomePageState extends State<HomePage> {
     return SizedBox(
       height: pulledExtent,
       child: Center(
-        child: Opacity(
-          opacity: pull,
-          child: Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: colors.card,
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.1),
-                  blurRadius: 14,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
-            alignment: Alignment.center,
-            child: busy
-                ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2.2,
-                      color: TravexColors.primary,
-                    ),
-                  )
-                : Transform.rotate(
-                    angle: pull * 5.2,
-                    child: Icon(
-                      Icons.refresh_rounded,
-                      size: 20,
-                      color: TravexColors.primary.withValues(alpha: 0.35 + pull * 0.65),
-                    ),
-                  ),
-          ),
+        child: TravexRefreshMark(
+          progress: pull,
+          refreshing: busy,
         ),
       ),
     );
@@ -612,7 +708,7 @@ class _CategoryChip extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(category.icon, size: 22, color: TravexColors.primary),
+            FaIcon(category.icon, size: 20, color: TravexColors.primary),
             const SizedBox(height: 8),
             Text(
               category.label,
@@ -821,3 +917,4 @@ class _TrustRow extends StatelessWidget {
     );
   }
 }
+

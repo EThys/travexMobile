@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:travex/controllers/CatalogBrowseCtrl.dart';
 import 'package:travex/controllers/CatalogCtrl.dart';
 import 'package:travex/controllers/ProductCtrl.dart';
 import 'package:travex/controllers/ShopCtrl.dart';
@@ -77,7 +78,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
 
   Future<void> _load() async {
     final shops = await ShopCtrl().list();
-    final categories = await CatalogCtrl().categories();
+    final categories = await CatalogBrowseCtrl().categories();
     final currencies = await CatalogCtrl().currencies();
     if (!mounted) return;
     final currentShopId = widget.product?.shopId;

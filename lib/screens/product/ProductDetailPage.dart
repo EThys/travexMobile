@@ -4,18 +4,28 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:travex/controllers/CartCtrl.dart';
+import 'package:travex/controllers/CatalogBrowseCtrl.dart';
+import 'package:travex/data/catalog_listing.dart';
 import 'package:travex/data/demo_listings.dart';
+import 'package:travex/models/cart_item_model.dart';
+import 'package:travex/models/cart_model.dart';
+import 'package:travex/models/product_model.dart';
+import 'package:travex/models/product_variant_model.dart';
 import 'package:travex/models/listing.dart';
 import 'package:travex/theme/travex_colors.dart';
 import 'package:travex/utils/Routes.dart';
+import 'package:travex/utils/share_listing.dart';
 import 'package:travex/widgets/app/app_toast.dart';
+import 'package:travex/widgets/app/travex_pull_refresh.dart';
 import 'package:travex/widgets/product/product_card.dart';
 import 'package:travex/widgets/product/product_gallery.dart';
 import 'package:travex/widgets/product/product_price.dart';
+import 'package:travex/widgets/product/product_shared.dart';
 import 'package:travex/widgets/product/product_rating.dart';
 import 'package:travex/widgets/product/quantity_selector.dart';
 import 'package:travex/widgets/product/seller_card.dart';
-import 'package:travex/widgets/product/variant_selector.dart';
+import 'package:travex/widgets/product/variant_quantity_list.dart';
 
 class ProductDetailPage extends StatefulWidget {
   final TravexListing listing;
@@ -33,11 +43,244 @@ class ProductDetailPage extends StatefulWidget {
 
 class _ProductDetailPageState extends State<ProductDetailPage> {
   int _qty = 1;
-  String? _sizeId = 'm';
   bool _liked = false;
   bool _descOpen = false;
+  bool _adding = false;
+  TravexListing? _publicListing;
+  ProductModel? _product;
+  List<ProductVariantModel> _variants = const [];
+  final Map<int, int> _variantQty = {};
+  CartModel? _cart;
 
-  TravexListing get listing => widget.listing;
+  TravexListing get listing => _publicListing ?? widget.listing;
+  List<ProductVariantModel> get _activeVariants =>
+      _variants.where((item) => item.isActive).toList();
+
+  String get _currencyName {
+    final currency = _product?.currency;
+    if (currency == null) return listing.currency;
+    final name = currency.name.trim();
+    final symbol = currency.symbol.trim();
+    if (name.isEmpty) return symbol.isEmpty ? listing.currency : symbol;
+    if (symbol.isEmpty || symbol == name) return name;
+    return '$name ($symbol)';
+  }
+
+  num _variantPrice(ProductVariantModel variant) =>
+      variant.chargedPrice(listing.price);
+
+  int get _selectedCount {
+    if (_activeVariants.isEmpty) return _qty;
+    return _variantQty.values.fold(0, (sum, qty) => sum + qty);
+  }
+
+  num get _selectionTotal {
+    if (_activeVariants.isEmpty) return listing.price * _qty;
+    var total = 0.0;
+    for (final variant in _activeVariants) {
+      total += _variantPrice(variant) * (_variantQty[variant.id] ?? 0);
+    }
+    return total;
+  }
+
+  num get _headerPrice {
+    if (_activeVariants.isEmpty) return listing.price;
+    final prices = _activeVariants.map(_variantPrice).toList()..sort();
+    return prices.first;
+  }
+
+  bool get _pricesDiffer {
+    if (_activeVariants.length < 2) {
+      return _activeVariants.any((item) => !item.usesProductPrice);
+    }
+    final prices = _activeVariants.map(_variantPrice).toSet();
+    return prices.length > 1 ||
+        _activeVariants.any((item) => _variantPrice(item) != listing.price);
+  }
+
+  List<CartItemModel> get _cartLines {
+    final id = int.tryParse(listing.id);
+    if (id == null || _cart == null) return const [];
+    return _cart!.items.where((item) => item.productId == id).toList();
+  }
+
+  Map<int, int> get _inCart {
+    final counts = <int, int>{};
+    for (final item in _cartLines) {
+      final variantId = item.variantId;
+      if (variantId == null) continue;
+      counts[variantId] = (counts[variantId] ?? 0) + item.quantity;
+    }
+    return counts;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPublic();
+    _loadCart();
+  }
+
+  Future<void> _loadPublic() async {
+    final id = int.tryParse(widget.listing.id);
+    if (id == null) return;
+    final result = await CatalogBrowseCtrl().product(id);
+    if (!mounted || !result.success || result.data == null) return;
+    final product = result.data!;
+    final active = product.variants.where((item) => item.isActive).toList();
+    setState(() {
+      _product = product;
+      _publicListing = listingFromProduct(product);
+      _variants = product.variants;
+      _variantQty.removeWhere(
+        (id, _) => active.every((item) => item.id != id),
+      );
+      if (active.length == 1 && (_variantQty[active.first.id] ?? 0) == 0) {
+        _variantQty[active.first.id] = 1;
+      }
+    });
+  }
+
+  Future<void> _loadCart() async {
+    if (!CartCtrl().isLoggedIn) return;
+    final result = await CartCtrl().show();
+    if (!mounted || !result.success) return;
+    setState(() => _cart = result.cart);
+  }
+
+  Future<void> _addToCart() async {
+    if (_adding) return;
+    final id = int.tryParse(listing.id);
+    if (id == null) return;
+    final lines = <({int productId, int quantity, int? variantId})>[];
+    if (_activeVariants.isEmpty) {
+      lines.add((productId: id, quantity: _qty, variantId: null));
+    } else {
+      for (final variant in _activeVariants) {
+        final quantity = _variantQty[variant.id] ?? 0;
+        if (quantity > 0) {
+          lines.add((
+            productId: id,
+            quantity: quantity,
+            variantId: variant.id,
+          ));
+        }
+      }
+      if (lines.isEmpty) {
+        _toast(
+          'Indiquez une quantité pour au moins une variante.',
+          kind: AppToastKind.warning,
+        );
+        return;
+      }
+    }
+    setState(() => _adding = true);
+    final result = await CartCtrl().addLines(lines);
+    if (!mounted) return;
+    setState(() {
+      _adding = false;
+      if (result.success) {
+        _cart = result.cart;
+        if (_activeVariants.length == 1) {
+          _variantQty[_activeVariants.first.id] = 1;
+        } else {
+          _variantQty.clear();
+        }
+        _qty = 1;
+      }
+    });
+    if (!result.success) {
+      _toast(result.message, kind: AppToastKind.error);
+      if (result.message.contains('Connectez-vous')) {
+        Navigator.of(context).pushNamed(Routes.loginRoute);
+      }
+      return;
+    }
+    await _showAddedSheet(lines.length);
+  }
+
+  Future<void> _showAddedSheet(int lineCount) async {
+    final colors = TravexScheme.of(context);
+    final another = _activeVariants.length > 1;
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: colors.card,
+      useSafeArea: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      builder: (context) {
+        final bottom = MediaQuery.viewPaddingOf(context).bottom;
+        return Padding(
+          padding: EdgeInsets.fromLTRB(22, 12, 22, 22 + bottom),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 42,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: colors.line,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ),
+              const SizedBox(height: 18),
+              Text(
+                'Ajouté au panier',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w800,
+                  color: colors.text,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                another
+                    ? 'Vous pouvez encore ajouter une autre variante de cet article.'
+                    : lineCount > 1
+                        ? 'Les variantes choisies sont dans le panier, chacune avec son prix.'
+                        : 'Le prix et la devise ont été calculés pour vous.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 14,
+                  height: 1.4,
+                  color: colors.muted,
+                ),
+              ),
+              const SizedBox(height: 20),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: () async {
+                    Navigator.of(context).pop();
+                    await Navigator.of(this.context).pushNamed(Routes.cartRoute);
+                    if (mounted) _loadCart();
+                  },
+                  style: FilledButton.styleFrom(
+                    backgroundColor: TravexColors.primary,
+                    foregroundColor: TravexColors.white,
+                    minimumSize: const Size.fromHeight(48),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                  ),
+                  child: const Text('Voir le panier'),
+                ),
+              ),
+              const SizedBox(height: 8),
+              SizedBox(
+                width: double.infinity,
+                child: TextButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: Text(another ? 'Ajouter une autre variante' : 'Continuer'),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
 
   List<TravexListing> get similar =>
       widget.similar ?? similarListingsFor(listing);
@@ -57,7 +300,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
   }
 
   Future<void> _refresh() async {
-    await Future<void>.delayed(const Duration(milliseconds: 700));
+    await Future.wait([_loadPublic(), _loadCart()]);
   }
 
   @override
@@ -165,7 +408,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                               const SizedBox(width: 8),
                               _RoundBtn(
                                 icon: Icons.ios_share_rounded,
-                                onTap: () => _toast('Partage bientôt prêt'),
+                                onTap: () => shareListing(listing),
                               ),
                             ],
                           ),
@@ -222,11 +465,35 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                         ),
                         const SizedBox(height: 14),
                         ProductPrice(
-                          price: listing.price,
+                          price: _headerPrice,
                           compareAtPrice: listing.compareAtPrice,
                           currency: listing.currency,
                           size: ProductPriceSize.large,
                         ),
+                        const SizedBox(height: 6),
+                        Text(
+                          _activeVariants.isEmpty
+                              ? 'Prix de l’article · $_currencyName'
+                              : _pricesDiffer
+                                  ? 'À partir de ce prix · prix de l’article ${formatTravexMoney(listing.price, currency: listing.currency)}'
+                                  : 'Prix de l’article · $_currencyName',
+                          style: TextStyle(
+                            color: colors.muted,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 13,
+                          ),
+                        ),
+                        if (_activeVariants.isNotEmpty) ...[
+                          const SizedBox(height: 4),
+                          Text(
+                            'Toutes les variantes sont vendues en $_currencyName.',
+                            style: TextStyle(
+                              color: colors.muted,
+                              fontWeight: FontWeight.w500,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ],
                         const SizedBox(height: 10),
                         ProductRating(
                           rating: listing.rating,
@@ -243,8 +510,33 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                           ),
                         ),
                         const SizedBox(height: 8),
+                        if (listing.displayCity.isNotEmpty) ...[
+                          Row(
+                            children: [
+                              const Icon(
+                                Icons.place_outlined,
+                                size: 16,
+                                color: TravexColors.primaryDark,
+                              ),
+                              const SizedBox(width: 6),
+                              Expanded(
+                                child: Text(
+                                  'Ville : ${listing.displayCity}',
+                                  style: TextStyle(
+                                    color: colors.text,
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                        ],
                         Text(
-                          listing.description,
+                          listing.description.trim().isEmpty
+                              ? 'Aucune description pour cet article.'
+                              : listing.description,
                           maxLines: longDescription && !_descOpen ? 3 : null,
                           overflow: longDescription && !_descOpen
                               ? TextOverflow.ellipsis
@@ -270,42 +562,65 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                               ),
                             ),
                           ),
-                        const SizedBox(height: 22),
-                        VariantSelector(
-                          title: 'Taille',
-                          selectedId: _sizeId,
-                          selectedLabelPrefix: '',
-                          options: const [
-                            ProductVariantOption(id: 's', label: 'S'),
-                            ProductVariantOption(id: 'm', label: 'M'),
-                            ProductVariantOption(id: 'l', label: 'L'),
-                            ProductVariantOption(id: 'xl', label: 'XL'),
-                            ProductVariantOption(
-                              id: 'xxl',
-                              label: 'XXL',
-                              available: false,
+                        if (_activeVariants.isNotEmpty) ...[
+                          const SizedBox(height: 22),
+                          VariantQuantityList(
+                            variants: _activeVariants,
+                            quantities: _variantQty,
+                            inCart: _inCart,
+                            productPrice: listing.price,
+                            currency: listing.currency,
+                            onChanged: (variantId, quantity) => setState(
+                              () => _variantQty[variantId] = quantity,
                             ),
-                          ],
-                          onSelected: (o) => setState(() => _sizeId = o.id),
-                        ),
-                        const SizedBox(height: 22),
-                        Row(
-                          children: [
-                            Text(
-                              'Quantité',
-                              style: TextStyle(
-                                fontWeight: FontWeight.w800,
-                                fontSize: 15,
-                                color: colors.text,
+                          ),
+                        ] else ...[
+                          const SizedBox(height: 22),
+                          Row(
+                            children: [
+                              Text(
+                                'Quantité',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 15,
+                                  color: colors.text,
+                                ),
                               ),
+                              const Spacer(),
+                              QuantitySelector(
+                                value: _qty,
+                                min: 1,
+                                max: 999,
+                                onChanged: (v) => setState(() => _qty = v),
+                              ),
+                            ],
+                          ),
+                        ],
+                        const SizedBox(height: 10),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: Text(
+                            _selectedCount == 0
+                                ? 'Choisissez une quantité'
+                                : 'Sous-total ${formatTravexMoney(_selectionTotal, currency: listing.currency)} · $_selectedCount article${_selectedCount > 1 ? 's' : ''}',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w800,
+                              color: colors.text,
                             ),
-                            const Spacer(),
-                            QuantitySelector(
-                              value: _qty,
-                              onChanged: (v) => setState(() => _qty = v),
-                            ),
-                          ],
+                          ),
                         ),
+                        if (_cartLines.isNotEmpty) ...[
+                          const SizedBox(height: 16),
+                          _InCartBox(
+                            lines: _cartLines,
+                            currency: listing.currency,
+                            onOpenCart: () async {
+                              await Navigator.of(context)
+                                  .pushNamed(Routes.cartRoute);
+                              if (mounted) _loadCart();
+                            },
+                          ),
+                        ],
                         const SizedBox(height: 24),
                         SellerCard(
                           name: listing.sellerName,
@@ -362,8 +677,8 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                     Expanded(
                       child: _DetailAction(
                         icon: Icons.shopping_bag_outlined,
-                        label: 'Panier',
-                        onTap: () => _toast('Ajouté au panier (x$_qty)'),
+                        label: _adding ? 'Ajout…' : 'Ajouter',
+                        onTap: _adding ? () {} : _addToCart,
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -382,6 +697,67 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _InCartBox extends StatelessWidget {
+  final List<CartItemModel> lines;
+  final String currency;
+  final VoidCallback onOpenCart;
+
+  const _InCartBox({
+    required this.lines,
+    required this.currency,
+    required this.onOpenCart,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = TravexScheme.of(context);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      decoration: BoxDecoration(
+        color: colors.card,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: colors.line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Déjà dans votre panier',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 14,
+                    color: colors.text,
+                  ),
+                ),
+              ),
+              TextButton(
+                onPressed: onOpenCart,
+                child: const Text('Voir'),
+              ),
+            ],
+          ),
+          for (final line in lines)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                '${line.variantName ?? 'Article'} · ${line.quantity} · ${formatTravexMoney(line.unitPrice, currency: currency)}',
+                style: TextStyle(
+                  color: colors.muted,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 13,
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -545,7 +921,6 @@ Widget _refreshBuilder(
   double refreshTriggerPullDistance,
   double refreshIndicatorExtent,
 ) {
-  final colors = TravexScheme.of(context);
   final pull = refreshTriggerPullDistance <= 0
       ? 0.0
       : (pulledExtent / refreshTriggerPullDistance).clamp(0.0, 1.0);
@@ -554,42 +929,9 @@ Widget _refreshBuilder(
   return SizedBox(
     height: pulledExtent,
     child: Center(
-      child: Opacity(
-        opacity: pull,
-        child: Container(
-          width: 40,
-          height: 40,
-          decoration: BoxDecoration(
-            color: colors.card,
-            shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.1),
-                blurRadius: 14,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          alignment: Alignment.center,
-          child: busy
-              ? const SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2.2,
-                    color: TravexColors.primary,
-                  ),
-                )
-              : Transform.rotate(
-                  angle: pull * 5.2,
-                  child: Icon(
-                    Icons.refresh_rounded,
-                    size: 20,
-                    color: TravexColors.primary
-                        .withValues(alpha: 0.35 + pull * 0.65),
-                  ),
-                ),
-        ),
+      child: TravexRefreshMark(
+        progress: pull,
+        refreshing: busy,
       ),
     ),
   );

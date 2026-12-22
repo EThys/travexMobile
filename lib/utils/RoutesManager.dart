@@ -5,9 +5,9 @@ import 'package:travex/screens/account/EditProfilePage.dart';
 import 'package:travex/screens/account/ProductFormPage.dart';
 import 'package:travex/screens/account/ProductManagePage.dart';
 import 'package:travex/screens/account/ProductsPage.dart';
-import 'package:travex/models/product_model.dart';
 import 'package:travex/screens/account/ShopFormPage.dart';
 import 'package:travex/screens/account/ShopsPage.dart';
+import 'package:travex/models/product_model.dart';
 import 'package:travex/screens/account/AddressesPage.dart';
 import 'package:travex/screens/BottomNavBar.dart';
 import 'package:travex/screens/HomePage.dart';
@@ -28,7 +28,10 @@ import 'package:travex/utils/otp_route_args.dart';
 import 'package:travex/data/demo_listings.dart';
 import 'package:travex/data/home_categories.dart';
 import 'package:travex/screens/commerce/CartPage.dart';
+import 'package:travex/screens/market/CatalogShopPage.dart';
+import 'package:travex/screens/market/CatalogShopsPage.dart';
 import 'package:travex/screens/market/CategoryPage.dart';
+import 'package:travex/screens/market/SearchPage.dart';
 
 class RoutesManager {
   static Route route(RouteSettings r) {
@@ -140,6 +143,17 @@ class RoutesManager {
             similar: similarListingsFor(fallback),
           ),
         );
+      case Routes.catalogShopsRoute:
+        return TravexPageRoute(
+          settings: r,
+          builder: (_) => const CatalogShopsPage(),
+        );
+      case Routes.catalogShopRoute:
+        final shopId = r.arguments is int ? r.arguments as int : 0;
+        return TravexPageRoute(
+          settings: r,
+          builder: (_) => CatalogShopPage(shopId: shopId),
+        );
       case Routes.categoryRoute:
         final category = r.arguments is HomeCategory
             ? r.arguments as HomeCategory
@@ -151,6 +165,11 @@ class RoutesManager {
       case Routes.cartRoute:
         return TravexPageRoute(settings: r, builder: (_) => const CartPage());
       case Routes.searchRoute:
+        final query = r.arguments is String ? r.arguments as String : '';
+        return TravexPageRoute(
+          settings: r,
+          builder: (_) => SearchPage(initialQuery: query),
+        );
       case Routes.favoritesRoute:
       case Routes.createListingRoute:
       case Routes.helpSupportRoute:
