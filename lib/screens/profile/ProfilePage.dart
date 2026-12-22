@@ -11,7 +11,6 @@ import 'package:travex/theme/travex_colors.dart';
 import 'package:travex/theme/travex_theme_controller.dart';
 import 'package:travex/utils/Routes.dart';
 import 'package:travex/utils/StockageKeys.dart';
-import 'package:travex/utils/travex_intents.dart';
 import 'package:travex/widgets/app/app_toast.dart';
 import 'package:travex/widgets/app/travex_dock_inset.dart';
 import 'package:travex/widgets/app/travex_pull_refresh.dart';
@@ -80,23 +79,12 @@ class _ProfilePageState extends State<ProfilePage> {
     return _isLoggedIn ? 'Compte Travex' : 'Connectez-vous pour synchroniser';
   }
 
-  String? get _intentId => _storage.read(StockageKeys.userIntentKey)?.toString();
-
   String? get _sellerMark {
     final seller = _seller;
     if (seller == null) return null;
     if (seller.canCreateShop) return 'approved';
     if (seller.verificationStatus == 'rejected') return 'rejected';
     return 'pending';
-  }
-
-  String? get _intentLabel {
-    final id = _intentId;
-    if (id == null || id.isEmpty) return null;
-    return travexIntents
-        .where((e) => e.id == id)
-        .map((e) => e.title)
-        .firstOrNull;
   }
 
   void _setDark(bool value) {
@@ -237,7 +225,6 @@ class _ProfilePageState extends State<ProfilePage> {
             SliverToBoxAdapter(child: _ProfileHeader(
               name: _displayName,
               contact: _contact,
-              intentLabel: _intentLabel,
               sellerMark: _sellerMark,
               avatarUrl: _avatarUrl,
               isLoggedIn: _isLoggedIn,
@@ -338,18 +325,6 @@ class _ProfilePageState extends State<ProfilePage> {
                           onTap: () => _soon('Paiements'),
                         ),
                         _darkModeItem(context),
-                        _MenuItemData(
-                          icon: Icons.notifications_rounded,
-                          title: 'Notifications',
-                          subtitle: 'Alertes commandes et promos',
-                          onTap: () => _open(Routes.notificationPageRoute),
-                        ),
-                        _MenuItemData(
-                          icon: Icons.shield_rounded,
-                          title: 'Sécurité & KYC',
-                          subtitle: 'Vérification et confidentialité',
-                          onTap: () => _soon('Sécurité'),
-                        ),
                       ],
                     ),
                     ] else ...[
@@ -482,7 +457,6 @@ class _SellerMark extends StatelessWidget {
 class _ProfileHeader extends StatelessWidget {
   final String name;
   final String contact;
-  final String? intentLabel;
   final String? sellerMark;
   final String? avatarUrl;
   final bool isLoggedIn;
@@ -494,7 +468,6 @@ class _ProfileHeader extends StatelessWidget {
   const _ProfileHeader({
     required this.name,
     required this.contact,
-    required this.intentLabel,
     this.sellerMark,
     this.avatarUrl,
     required this.isLoggedIn,
@@ -623,30 +596,6 @@ class _ProfileHeader extends StatelessWidget {
                     if (sellerMark != null) ...[
                       const SizedBox(height: 10),
                       _SellerMark(status: sellerMark!),
-                    ],
-                    if (intentLabel != null) ...[
-                      const SizedBox(height: 10),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 6,
-                        ),
-                        decoration: BoxDecoration(
-                          color: TravexColors.white.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(999),
-                          border: Border.all(
-                            color: TravexColors.white.withValues(alpha: 0.18),
-                          ),
-                        ),
-                        child: Text(
-                          intentLabel!,
-                          style: const TextStyle(
-                            color: TravexColors.white,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
                     ],
                   ],
                 ),
