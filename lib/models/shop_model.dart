@@ -15,6 +15,7 @@ class ShopModel {
   final String? address;
   final String status;
   final int? categoryId;
+  final int productsCount;
   final SellerProfileModel? sellerProfile;
   final CategoryModel? category;
   final DateTime? createdAt;
@@ -31,6 +32,7 @@ class ShopModel {
     this.address,
     this.status = 'active',
     this.categoryId,
+    this.productsCount = 0,
     this.sellerProfile,
     this.category,
     this.createdAt,
@@ -48,6 +50,7 @@ class ShopModel {
         address: asString(json['address']),
         status: asString(json['status']) ?? 'active',
         categoryId: asInt(json['category_id']),
+        productsCount: asInt(json['products_count']) ?? 0,
         sellerProfile: asMap(json['seller_profile']) != null
             ? SellerProfileModel.fromJson(asMap(json['seller_profile'])!)
             : null,
@@ -69,6 +72,12 @@ class ShopModel {
         'address': address,
         'status': status,
         'category_id': categoryId,
+        'products_count': productsCount,
+        if (sellerProfile != null)
+          'seller_profile': {
+            'id': sellerProfile!.id,
+            'display_name': sellerProfile!.displayName,
+          },
         'created_at': createdAt?.toIso8601String(),
         'updated_at': updatedAt?.toIso8601String(),
       };

@@ -10,6 +10,7 @@ class TravexListing {
   final int reviewCount;
   final String category;
   final String location;
+  final String city;
   final String sellerName;
   final String? sellerAvatar;
   final bool sellerVerified;
@@ -17,6 +18,7 @@ class TravexListing {
   final List<String> tags;
   final bool isNew;
   final bool shipsInternational;
+  final int variantCount;
 
   const TravexListing({
     required this.id,
@@ -30,6 +32,7 @@ class TravexListing {
     this.reviewCount = 0,
     required this.category,
     required this.location,
+    this.city = '',
     required this.sellerName,
     this.sellerAvatar,
     this.sellerVerified = false,
@@ -37,6 +40,7 @@ class TravexListing {
     this.tags = const [],
     this.isNew = false,
     this.shipsInternational = true,
+    this.variantCount = 0,
   });
 
   String get heroTag => 'listing-$id';
@@ -45,6 +49,15 @@ class TravexListing {
   String get displayTitle => displayListingTitle(title);
 
   String? get coverUrl => imageUrls.isEmpty ? null : imageUrls.first;
+
+  /// Ville où se trouve le bien.
+  String get displayCity {
+    final named = city.trim();
+    if (named.isNotEmpty) return named;
+    final place = location.trim();
+    if (place.isEmpty || place == sellerName.trim()) return '';
+    return place.split(',').last.trim();
+  }
 
   /// Annonce proposée depuis l'extérieur de la RDC.
   bool get isOutsideCongo {

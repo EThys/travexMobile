@@ -83,6 +83,27 @@ class LocalCurrencies extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+/// Publications publiques de la marketplace, lisibles hors connexion.
+class LocalMarketplaceProducts extends Table {
+  IntColumn get id => integer()();
+  IntColumn get shopId => integer().withDefault(const Constant(0))();
+  IntColumn get categoryId => integer().nullable()();
+  IntColumn get position => integer().withDefault(const Constant(0))();
+  TextColumn get payload => text()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Boutiques publiques du Market, lisibles hors connexion.
+class LocalCatalogShops extends Table {
+  IntColumn get id => integer()();
+  TextColumn get payload => text()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 @DriftDatabase(tables: [
   Countries,
   LocalProfiles,
@@ -92,6 +113,8 @@ class LocalCurrencies extends Table {
   LocalProducts,
   LocalCategories,
   LocalCurrencies,
+  LocalMarketplaceProducts,
+  LocalCatalogShops,
 ])
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor])
@@ -102,7 +125,7 @@ class AppDatabase extends _$AppDatabase {
   static AppDatabase get instance => _instance ??= AppDatabase();
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -122,6 +145,10 @@ class AppDatabase extends _$AppDatabase {
             await migrator.createTable(localProducts);
             await migrator.createTable(localCategories);
             await migrator.createTable(localCurrencies);
+          }
+          if (from < 5) {
+            await migrator.createTable(localMarketplaceProducts);
+            await migrator.createTable(localCatalogShops);
           }
         },
       );

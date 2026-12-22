@@ -2001,6 +2001,552 @@ class LocalCurrenciesCompanion extends UpdateCompanion<LocalCurrency> {
   }
 }
 
+class $LocalMarketplaceProductsTable extends LocalMarketplaceProducts
+    with TableInfo<$LocalMarketplaceProductsTable, LocalMarketplaceProduct> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LocalMarketplaceProductsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _shopIdMeta = const VerificationMeta('shopId');
+  @override
+  late final GeneratedColumn<int> shopId = GeneratedColumn<int>(
+    'shop_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _categoryIdMeta = const VerificationMeta(
+    'categoryId',
+  );
+  @override
+  late final GeneratedColumn<int> categoryId = GeneratedColumn<int>(
+    'category_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _positionMeta = const VerificationMeta(
+    'position',
+  );
+  @override
+  late final GeneratedColumn<int> position = GeneratedColumn<int>(
+    'position',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _payloadMeta = const VerificationMeta(
+    'payload',
+  );
+  @override
+  late final GeneratedColumn<String> payload = GeneratedColumn<String>(
+    'payload',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    shopId,
+    categoryId,
+    position,
+    payload,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'local_marketplace_products';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalMarketplaceProduct> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('shop_id')) {
+      context.handle(
+        _shopIdMeta,
+        shopId.isAcceptableOrUnknown(data['shop_id']!, _shopIdMeta),
+      );
+    }
+    if (data.containsKey('category_id')) {
+      context.handle(
+        _categoryIdMeta,
+        categoryId.isAcceptableOrUnknown(data['category_id']!, _categoryIdMeta),
+      );
+    }
+    if (data.containsKey('position')) {
+      context.handle(
+        _positionMeta,
+        position.isAcceptableOrUnknown(data['position']!, _positionMeta),
+      );
+    }
+    if (data.containsKey('payload')) {
+      context.handle(
+        _payloadMeta,
+        payload.isAcceptableOrUnknown(data['payload']!, _payloadMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_payloadMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocalMarketplaceProduct map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalMarketplaceProduct(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      shopId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}shop_id'],
+      )!,
+      categoryId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}category_id'],
+      ),
+      position: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}position'],
+      )!,
+      payload: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}payload'],
+      )!,
+    );
+  }
+
+  @override
+  $LocalMarketplaceProductsTable createAlias(String alias) {
+    return $LocalMarketplaceProductsTable(attachedDatabase, alias);
+  }
+}
+
+class LocalMarketplaceProduct extends DataClass
+    implements Insertable<LocalMarketplaceProduct> {
+  final int id;
+  final int shopId;
+  final int? categoryId;
+  final int position;
+  final String payload;
+  const LocalMarketplaceProduct({
+    required this.id,
+    required this.shopId,
+    this.categoryId,
+    required this.position,
+    required this.payload,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['shop_id'] = Variable<int>(shopId);
+    if (!nullToAbsent || categoryId != null) {
+      map['category_id'] = Variable<int>(categoryId);
+    }
+    map['position'] = Variable<int>(position);
+    map['payload'] = Variable<String>(payload);
+    return map;
+  }
+
+  LocalMarketplaceProductsCompanion toCompanion(bool nullToAbsent) {
+    return LocalMarketplaceProductsCompanion(
+      id: Value(id),
+      shopId: Value(shopId),
+      categoryId: categoryId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(categoryId),
+      position: Value(position),
+      payload: Value(payload),
+    );
+  }
+
+  factory LocalMarketplaceProduct.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalMarketplaceProduct(
+      id: serializer.fromJson<int>(json['id']),
+      shopId: serializer.fromJson<int>(json['shopId']),
+      categoryId: serializer.fromJson<int?>(json['categoryId']),
+      position: serializer.fromJson<int>(json['position']),
+      payload: serializer.fromJson<String>(json['payload']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'shopId': serializer.toJson<int>(shopId),
+      'categoryId': serializer.toJson<int?>(categoryId),
+      'position': serializer.toJson<int>(position),
+      'payload': serializer.toJson<String>(payload),
+    };
+  }
+
+  LocalMarketplaceProduct copyWith({
+    int? id,
+    int? shopId,
+    Value<int?> categoryId = const Value.absent(),
+    int? position,
+    String? payload,
+  }) => LocalMarketplaceProduct(
+    id: id ?? this.id,
+    shopId: shopId ?? this.shopId,
+    categoryId: categoryId.present ? categoryId.value : this.categoryId,
+    position: position ?? this.position,
+    payload: payload ?? this.payload,
+  );
+  LocalMarketplaceProduct copyWithCompanion(
+    LocalMarketplaceProductsCompanion data,
+  ) {
+    return LocalMarketplaceProduct(
+      id: data.id.present ? data.id.value : this.id,
+      shopId: data.shopId.present ? data.shopId.value : this.shopId,
+      categoryId: data.categoryId.present
+          ? data.categoryId.value
+          : this.categoryId,
+      position: data.position.present ? data.position.value : this.position,
+      payload: data.payload.present ? data.payload.value : this.payload,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalMarketplaceProduct(')
+          ..write('id: $id, ')
+          ..write('shopId: $shopId, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('position: $position, ')
+          ..write('payload: $payload')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, shopId, categoryId, position, payload);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalMarketplaceProduct &&
+          other.id == this.id &&
+          other.shopId == this.shopId &&
+          other.categoryId == this.categoryId &&
+          other.position == this.position &&
+          other.payload == this.payload);
+}
+
+class LocalMarketplaceProductsCompanion
+    extends UpdateCompanion<LocalMarketplaceProduct> {
+  final Value<int> id;
+  final Value<int> shopId;
+  final Value<int?> categoryId;
+  final Value<int> position;
+  final Value<String> payload;
+  const LocalMarketplaceProductsCompanion({
+    this.id = const Value.absent(),
+    this.shopId = const Value.absent(),
+    this.categoryId = const Value.absent(),
+    this.position = const Value.absent(),
+    this.payload = const Value.absent(),
+  });
+  LocalMarketplaceProductsCompanion.insert({
+    this.id = const Value.absent(),
+    this.shopId = const Value.absent(),
+    this.categoryId = const Value.absent(),
+    this.position = const Value.absent(),
+    required String payload,
+  }) : payload = Value(payload);
+  static Insertable<LocalMarketplaceProduct> custom({
+    Expression<int>? id,
+    Expression<int>? shopId,
+    Expression<int>? categoryId,
+    Expression<int>? position,
+    Expression<String>? payload,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (shopId != null) 'shop_id': shopId,
+      if (categoryId != null) 'category_id': categoryId,
+      if (position != null) 'position': position,
+      if (payload != null) 'payload': payload,
+    });
+  }
+
+  LocalMarketplaceProductsCompanion copyWith({
+    Value<int>? id,
+    Value<int>? shopId,
+    Value<int?>? categoryId,
+    Value<int>? position,
+    Value<String>? payload,
+  }) {
+    return LocalMarketplaceProductsCompanion(
+      id: id ?? this.id,
+      shopId: shopId ?? this.shopId,
+      categoryId: categoryId ?? this.categoryId,
+      position: position ?? this.position,
+      payload: payload ?? this.payload,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (shopId.present) {
+      map['shop_id'] = Variable<int>(shopId.value);
+    }
+    if (categoryId.present) {
+      map['category_id'] = Variable<int>(categoryId.value);
+    }
+    if (position.present) {
+      map['position'] = Variable<int>(position.value);
+    }
+    if (payload.present) {
+      map['payload'] = Variable<String>(payload.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalMarketplaceProductsCompanion(')
+          ..write('id: $id, ')
+          ..write('shopId: $shopId, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('position: $position, ')
+          ..write('payload: $payload')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $LocalCatalogShopsTable extends LocalCatalogShops
+    with TableInfo<$LocalCatalogShopsTable, LocalCatalogShop> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LocalCatalogShopsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _payloadMeta = const VerificationMeta(
+    'payload',
+  );
+  @override
+  late final GeneratedColumn<String> payload = GeneratedColumn<String>(
+    'payload',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, payload];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'local_catalog_shops';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalCatalogShop> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('payload')) {
+      context.handle(
+        _payloadMeta,
+        payload.isAcceptableOrUnknown(data['payload']!, _payloadMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_payloadMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocalCatalogShop map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalCatalogShop(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      payload: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}payload'],
+      )!,
+    );
+  }
+
+  @override
+  $LocalCatalogShopsTable createAlias(String alias) {
+    return $LocalCatalogShopsTable(attachedDatabase, alias);
+  }
+}
+
+class LocalCatalogShop extends DataClass
+    implements Insertable<LocalCatalogShop> {
+  final int id;
+  final String payload;
+  const LocalCatalogShop({required this.id, required this.payload});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['payload'] = Variable<String>(payload);
+    return map;
+  }
+
+  LocalCatalogShopsCompanion toCompanion(bool nullToAbsent) {
+    return LocalCatalogShopsCompanion(id: Value(id), payload: Value(payload));
+  }
+
+  factory LocalCatalogShop.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalCatalogShop(
+      id: serializer.fromJson<int>(json['id']),
+      payload: serializer.fromJson<String>(json['payload']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'payload': serializer.toJson<String>(payload),
+    };
+  }
+
+  LocalCatalogShop copyWith({int? id, String? payload}) =>
+      LocalCatalogShop(id: id ?? this.id, payload: payload ?? this.payload);
+  LocalCatalogShop copyWithCompanion(LocalCatalogShopsCompanion data) {
+    return LocalCatalogShop(
+      id: data.id.present ? data.id.value : this.id,
+      payload: data.payload.present ? data.payload.value : this.payload,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalCatalogShop(')
+          ..write('id: $id, ')
+          ..write('payload: $payload')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, payload);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalCatalogShop &&
+          other.id == this.id &&
+          other.payload == this.payload);
+}
+
+class LocalCatalogShopsCompanion extends UpdateCompanion<LocalCatalogShop> {
+  final Value<int> id;
+  final Value<String> payload;
+  const LocalCatalogShopsCompanion({
+    this.id = const Value.absent(),
+    this.payload = const Value.absent(),
+  });
+  LocalCatalogShopsCompanion.insert({
+    this.id = const Value.absent(),
+    required String payload,
+  }) : payload = Value(payload);
+  static Insertable<LocalCatalogShop> custom({
+    Expression<int>? id,
+    Expression<String>? payload,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (payload != null) 'payload': payload,
+    });
+  }
+
+  LocalCatalogShopsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? payload,
+  }) {
+    return LocalCatalogShopsCompanion(
+      id: id ?? this.id,
+      payload: payload ?? this.payload,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (payload.present) {
+      map['payload'] = Variable<String>(payload.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalCatalogShopsCompanion(')
+          ..write('id: $id, ')
+          ..write('payload: $payload')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -2017,6 +2563,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $LocalCurrenciesTable localCurrencies = $LocalCurrenciesTable(
     this,
   );
+  late final $LocalMarketplaceProductsTable localMarketplaceProducts =
+      $LocalMarketplaceProductsTable(this);
+  late final $LocalCatalogShopsTable localCatalogShops =
+      $LocalCatalogShopsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -2030,6 +2580,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     localProducts,
     localCategories,
     localCurrencies,
+    localMarketplaceProducts,
+    localCatalogShops,
   ];
 }
 
@@ -3295,6 +3847,362 @@ typedef $$LocalCurrenciesTableProcessedTableManager =
       LocalCurrency,
       PrefetchHooks Function()
     >;
+typedef $$LocalMarketplaceProductsTableCreateCompanionBuilder =
+    LocalMarketplaceProductsCompanion Function({
+      Value<int> id,
+      Value<int> shopId,
+      Value<int?> categoryId,
+      Value<int> position,
+      required String payload,
+    });
+typedef $$LocalMarketplaceProductsTableUpdateCompanionBuilder =
+    LocalMarketplaceProductsCompanion Function({
+      Value<int> id,
+      Value<int> shopId,
+      Value<int?> categoryId,
+      Value<int> position,
+      Value<String> payload,
+    });
+
+class $$LocalMarketplaceProductsTableFilterComposer
+    extends Composer<_$AppDatabase, $LocalMarketplaceProductsTable> {
+  $$LocalMarketplaceProductsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get shopId => $composableBuilder(
+    column: $table.shopId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get categoryId => $composableBuilder(
+    column: $table.categoryId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$LocalMarketplaceProductsTableOrderingComposer
+    extends Composer<_$AppDatabase, $LocalMarketplaceProductsTable> {
+  $$LocalMarketplaceProductsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get shopId => $composableBuilder(
+    column: $table.shopId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get categoryId => $composableBuilder(
+    column: $table.categoryId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$LocalMarketplaceProductsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LocalMarketplaceProductsTable> {
+  $$LocalMarketplaceProductsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get shopId =>
+      $composableBuilder(column: $table.shopId, builder: (column) => column);
+
+  GeneratedColumn<int> get categoryId => $composableBuilder(
+    column: $table.categoryId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get position =>
+      $composableBuilder(column: $table.position, builder: (column) => column);
+
+  GeneratedColumn<String> get payload =>
+      $composableBuilder(column: $table.payload, builder: (column) => column);
+}
+
+class $$LocalMarketplaceProductsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LocalMarketplaceProductsTable,
+          LocalMarketplaceProduct,
+          $$LocalMarketplaceProductsTableFilterComposer,
+          $$LocalMarketplaceProductsTableOrderingComposer,
+          $$LocalMarketplaceProductsTableAnnotationComposer,
+          $$LocalMarketplaceProductsTableCreateCompanionBuilder,
+          $$LocalMarketplaceProductsTableUpdateCompanionBuilder,
+          (
+            LocalMarketplaceProduct,
+            BaseReferences<
+              _$AppDatabase,
+              $LocalMarketplaceProductsTable,
+              LocalMarketplaceProduct
+            >,
+          ),
+          LocalMarketplaceProduct,
+          PrefetchHooks Function()
+        > {
+  $$LocalMarketplaceProductsTableTableManager(
+    _$AppDatabase db,
+    $LocalMarketplaceProductsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LocalMarketplaceProductsTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$LocalMarketplaceProductsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$LocalMarketplaceProductsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> shopId = const Value.absent(),
+                Value<int?> categoryId = const Value.absent(),
+                Value<int> position = const Value.absent(),
+                Value<String> payload = const Value.absent(),
+              }) => LocalMarketplaceProductsCompanion(
+                id: id,
+                shopId: shopId,
+                categoryId: categoryId,
+                position: position,
+                payload: payload,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> shopId = const Value.absent(),
+                Value<int?> categoryId = const Value.absent(),
+                Value<int> position = const Value.absent(),
+                required String payload,
+              }) => LocalMarketplaceProductsCompanion.insert(
+                id: id,
+                shopId: shopId,
+                categoryId: categoryId,
+                position: position,
+                payload: payload,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LocalMarketplaceProductsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LocalMarketplaceProductsTable,
+      LocalMarketplaceProduct,
+      $$LocalMarketplaceProductsTableFilterComposer,
+      $$LocalMarketplaceProductsTableOrderingComposer,
+      $$LocalMarketplaceProductsTableAnnotationComposer,
+      $$LocalMarketplaceProductsTableCreateCompanionBuilder,
+      $$LocalMarketplaceProductsTableUpdateCompanionBuilder,
+      (
+        LocalMarketplaceProduct,
+        BaseReferences<
+          _$AppDatabase,
+          $LocalMarketplaceProductsTable,
+          LocalMarketplaceProduct
+        >,
+      ),
+      LocalMarketplaceProduct,
+      PrefetchHooks Function()
+    >;
+typedef $$LocalCatalogShopsTableCreateCompanionBuilder =
+    LocalCatalogShopsCompanion Function({
+      Value<int> id,
+      required String payload,
+    });
+typedef $$LocalCatalogShopsTableUpdateCompanionBuilder =
+    LocalCatalogShopsCompanion Function({Value<int> id, Value<String> payload});
+
+class $$LocalCatalogShopsTableFilterComposer
+    extends Composer<_$AppDatabase, $LocalCatalogShopsTable> {
+  $$LocalCatalogShopsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$LocalCatalogShopsTableOrderingComposer
+    extends Composer<_$AppDatabase, $LocalCatalogShopsTable> {
+  $$LocalCatalogShopsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$LocalCatalogShopsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LocalCatalogShopsTable> {
+  $$LocalCatalogShopsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get payload =>
+      $composableBuilder(column: $table.payload, builder: (column) => column);
+}
+
+class $$LocalCatalogShopsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LocalCatalogShopsTable,
+          LocalCatalogShop,
+          $$LocalCatalogShopsTableFilterComposer,
+          $$LocalCatalogShopsTableOrderingComposer,
+          $$LocalCatalogShopsTableAnnotationComposer,
+          $$LocalCatalogShopsTableCreateCompanionBuilder,
+          $$LocalCatalogShopsTableUpdateCompanionBuilder,
+          (
+            LocalCatalogShop,
+            BaseReferences<
+              _$AppDatabase,
+              $LocalCatalogShopsTable,
+              LocalCatalogShop
+            >,
+          ),
+          LocalCatalogShop,
+          PrefetchHooks Function()
+        > {
+  $$LocalCatalogShopsTableTableManager(
+    _$AppDatabase db,
+    $LocalCatalogShopsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LocalCatalogShopsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LocalCatalogShopsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LocalCatalogShopsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> payload = const Value.absent(),
+              }) => LocalCatalogShopsCompanion(id: id, payload: payload),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String payload,
+              }) => LocalCatalogShopsCompanion.insert(id: id, payload: payload),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LocalCatalogShopsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LocalCatalogShopsTable,
+      LocalCatalogShop,
+      $$LocalCatalogShopsTableFilterComposer,
+      $$LocalCatalogShopsTableOrderingComposer,
+      $$LocalCatalogShopsTableAnnotationComposer,
+      $$LocalCatalogShopsTableCreateCompanionBuilder,
+      $$LocalCatalogShopsTableUpdateCompanionBuilder,
+      (
+        LocalCatalogShop,
+        BaseReferences<
+          _$AppDatabase,
+          $LocalCatalogShopsTable,
+          LocalCatalogShop
+        >,
+      ),
+      LocalCatalogShop,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -3315,4 +4223,11 @@ class $AppDatabaseManager {
       $$LocalCategoriesTableTableManager(_db, _db.localCategories);
   $$LocalCurrenciesTableTableManager get localCurrencies =>
       $$LocalCurrenciesTableTableManager(_db, _db.localCurrencies);
+  $$LocalMarketplaceProductsTableTableManager get localMarketplaceProducts =>
+      $$LocalMarketplaceProductsTableTableManager(
+        _db,
+        _db.localMarketplaceProducts,
+      );
+  $$LocalCatalogShopsTableTableManager get localCatalogShops =>
+      $$LocalCatalogShopsTableTableManager(_db, _db.localCatalogShops);
 }
