@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:travex/models/listing.dart';
@@ -35,17 +37,68 @@ class FeedListingSlide extends StatefulWidget {
 class _FeedListingSlideState extends State<FeedListingSlide> {
   late final PageController _imageController;
   int _imageIndex = 0;
+  Timer? _autoplay;
+  bool _holding = false;
+
+  int get _imageCount {
+    final count = widget.listing.imageUrls.length;
+    return count == 0 ? 1 : count;
+  }
 
   @override
   void initState() {
     super.initState();
     _imageController = PageController();
+    _armAutoplay();
+  }
+
+  @override
+  void didUpdateWidget(FeedListingSlide oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.listing.id != oldWidget.listing.id ||
+        widget.listing.imageUrls.length != oldWidget.listing.imageUrls.length) {
+      _imageIndex = 0;
+      if (_imageController.hasClients) _imageController.jumpToPage(0);
+    }
+    if (widget.isActive != oldWidget.isActive ||
+        widget.listing.imageUrls.length != oldWidget.listing.imageUrls.length) {
+      _armAutoplay();
+    }
   }
 
   @override
   void dispose() {
+    _autoplay?.cancel();
     _imageController.dispose();
     super.dispose();
+  }
+
+  void _armAutoplay() {
+    _autoplay?.cancel();
+    if (!widget.isActive || _holding || _imageCount < 2) return;
+    _autoplay = Timer(const Duration(seconds: 6), _advance);
+  }
+
+  void _advance() {
+    if (!mounted || !widget.isActive || _holding || !_imageController.hasClients) {
+      _armAutoplay();
+      return;
+    }
+    final next = (_imageIndex + 1) % _imageCount;
+    _imageController.animateToPage(
+      next,
+      duration: const Duration(milliseconds: 520),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
+  void _hold(bool value) {
+    _holding = value;
+    if (value) {
+      _autoplay?.cancel();
+    } else {
+      _armAutoplay();
+    }
   }
 
   @override
@@ -57,43 +110,53 @@ class _FeedListingSlideState extends State<FeedListingSlide> {
     return Stack(
       fit: StackFit.expand,
       children: [
-        // Images — swipe horizontal dans la slide
-        PageView.builder(
-          controller: _imageController,
-          itemCount: images.length,
-          onPageChanged: (i) => setState(() => _imageIndex = i),
-          itemBuilder: (context, i) {
-            return GestureDetector(
-              onTap: widget.onOpenDetail,
-              onDoubleTap: () {
-                HapticFeedback.mediumImpact();
-                widget.onFavoriteChanged?.call(true);
-              },
-              child: Hero(
-                tag: listing.heroTag,
-                child: ProductNetworkImage(
-                  url: images[i],
-                  fit: BoxFit.cover,
-                  fallbackIcon: Icons.shopping_bag_outlined,
+        // Images — swipe horizontal, puis défilement automatique
+        Listener(
+          onPointerDown: (_) => _hold(true),
+          onPointerUp: (_) => _hold(false),
+          onPointerCancel: (_) => _hold(false),
+          child: PageView.builder(
+            controller: _imageController,
+            itemCount: images.length,
+            onPageChanged: (i) {
+              setState(() => _imageIndex = i);
+              _armAutoplay();
+            },
+            itemBuilder: (context, i) {
+              return GestureDetector(
+                onTap: widget.onOpenDetail,
+                onDoubleTap: () {
+                  HapticFeedback.mediumImpact();
+                  widget.onFavoriteChanged?.call(true);
+                },
+                child: Hero(
+                  tag: listing.heroTag,
+                  child: ProductNetworkImage(
+                    url: images[i],
+                    fit: BoxFit.cover,
+                    fallbackIcon: Icons.shopping_bag_outlined,
+                  ),
                 ),
-              ),
-            );
-          },
+              );
+            },
+          ),
         ),
 
         // Overlay haut / bas
-        const DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                Color(0x66000000),
-                Colors.transparent,
-                Colors.transparent,
-                Color(0xCC0B1220),
-              ],
-              stops: [0, 0.22, 0.55, 1],
+        const IgnorePointer(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Color(0x66000000),
+                  Colors.transparent,
+                  Colors.transparent,
+                  Color(0xCC0B1220),
+                ],
+                stops: [0, 0.22, 0.55, 1],
+              ),
             ),
           ),
         ),
@@ -173,17 +236,30 @@ class _FeedListingSlideState extends State<FeedListingSlide> {
             children: [
               Row(
                 children: [
-                  CircleAvatar(
-                    radius: 16,
-                    backgroundColor: TravexColors.primary,
-                    child: Text(
-                      listing.sellerName.isNotEmpty
-                          ? listing.sellerName[0].toUpperCase()
-                          : 'T',
-                      style: const TextStyle(
-                        color: TravexColors.white,
-                        fontWeight: FontWeight.w800,
-                      ),
+                  ClipOval(
+                    child: SizedBox(
+                      width: 32,
+                      height: 32,
+                      child: listing.sellerAvatar == null
+                          ? CircleAvatar(
+                              radius: 16,
+                              backgroundColor: TravexColors.primary,
+                              child: Text(
+                                listing.sellerName.isNotEmpty
+                                    ? listing.sellerName[0].toUpperCase()
+                                    : 'T',
+                                style: const TextStyle(
+                                  color: TravexColors.white,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            )
+                          : ProductNetworkImage(
+                              url: listing.sellerAvatar,
+                              width: 32,
+                              height: 32,
+                              fallbackIcon: Icons.storefront_rounded,
+                            ),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -258,7 +334,9 @@ class _FeedListingSlideState extends State<FeedListingSlide> {
                           borderRadius: BorderRadius.circular(16),
                         ),
                       ),
-                      child: const Text('Acheter'),
+                      child: Text(
+                        widget.listing.variantCount > 0 ? 'Choisir' : 'Panier',
+                      ),
                     ),
                   ),
                   const SizedBox(width: 10),

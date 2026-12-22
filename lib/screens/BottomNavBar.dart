@@ -24,11 +24,12 @@ class BottomNavBar extends StatefulWidget {
 
 class _BottomNavBarState extends State<BottomNavBar> {
   final _storage = GetStorage();
+  final _feedKey = GlobalKey<DiscoverFeedPageState>();
   int _index = 0;
   bool _selling = false;
 
   late final List<Widget> _pages = [
-    const DiscoverFeedPage(),
+    DiscoverFeedPage(key: _feedKey),
     const HomePage(),
     const _PlaceholderTab(title: 'Vendre', icon: Icons.add_circle_outline),
     const _PlaceholderTab(title: 'Favoris', icon: Icons.favorite_border),
@@ -43,9 +44,17 @@ class _BottomNavBarState extends State<BottomNavBar> {
   }
 
   void _select(int index) {
-    if (_index == index) return;
+    if (_index == index) {
+      if (index == 0) _feedKey.currentState?.refreshFromTab();
+      return;
+    }
     HapticFeedback.selectionClick();
     setState(() => _index = index);
+    if (index == 0) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _feedKey.currentState?.refreshFromTab();
+      });
+    }
   }
 
   Future<void> _onSell() async {
